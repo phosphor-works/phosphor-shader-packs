@@ -66,8 +66,10 @@ its family under `~/.local/share/phosphor-works/` shows in each app that draws t
 ## Checks
 
 `python3 scripts/check.py` checks the metadata, the shader files, the includes and the license headers of each pack,
-and the name of each curve. CI also runs `reuse lint`. The apps check the output of the GLSL compiler. PlasmaZones runs
-`plasmazones-shader-validate` over the commit that it pins.
+and the name of each curve. CI also runs `reuse lint`, and `phosphor-pack-validate` from
+[phosphor-engine-libs](https://github.com/phosphor-works/phosphor-engine-libs), which compiles each stage of each pack
+and checks its parameters. `cmake/PhosphorShaderPacksDependencies.cmake` pins the phosphor-engine-libs commit that CI
+builds the checker from.
 
 ## License
 

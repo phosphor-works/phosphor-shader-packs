@@ -30,3 +30,56 @@ jobs:
                    shaders/overlays/shared/common.glsl shaders/pointer/shared/pointer_uniforms.glsl curves/cubic-in.json; do
             test -f "$RUNNER_TEMP/stage/share/phosphor-works/$f"
           done
+
+  # Every pack of every family compiles and passes the metadata lints of
+  # phosphor-pack-validate, built from the phosphor-engine-libs commit
+  # cmake/PhosphorShaderPacksDependencies.cmake pins. The checker compiles each
+  # stage for the Qt RHI and, through glslang, for the compositor.
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/phosphor-works/ci-arch:latest
+    steps:
+      # The image has no git, and actions/checkout needs it for a real clone.
+      - name: Bootstrap git
+        run: pacman -Syu --noconfirm --needed git
+
+      - uses: actions/checkout@v7
+
+      - name: Install packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' .github/ci/arch-packages.txt)
+          for try in 1 2 3; do
+            pacman -S --noconfirm --needed "${packages[@]}" && exit 0
+            [ "$try" = 3 ] && exit 1
+            sleep 10
+          done
+
+      - name: Fetch the pinned phosphor-engine-libs
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin() { sed -n "s/^set(PHOSPHOR_SHADER_PACKS_DEP_phosphor-engine-libs_$1 \"\(.*\)\")$/\1/p" cmake/PhosphorShaderPacksDependencies.cmake; }
+          url=$(pin URL)
+          sha=$(pin SHA256)
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/engine.tar.gz" "$url"
+          echo "$sha  $RUNNER_TEMP/engine.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/engine"
+          tar xzf "$RUNNER_TEMP/engine.tar.gz" -C "$RUNNER_TEMP/engine" --strip-components=1
+
+      - name: Build phosphor-pack-validate
+        run: |
+          cmake -S "$RUNNER_TEMP/engine" -B "$RUNNER_TEMP/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build "$RUNNER_TEMP/build" --target phosphor-pack-validate
+
+      - name: Validate every family
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QT_QPA_PLATFORM=offscreen
+          for family in surface animation overlay pointer; do
+            "$RUNNER_TEMP/build/bin/phosphor-pack-validate" --quiet --"$family" "packs/$family"
+          done

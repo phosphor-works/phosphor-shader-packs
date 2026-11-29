@@ -72,7 +72,7 @@ function(phosphor_install_shader_packs)
         string(TOUPPER "${family}" upper)
         # The whole pack tree, so that every asset a pack's metadata names
         # travels with it. Hidden files and the editor preamble that
-        # plasmazones-shader-validate --emit-preamble writes stay out.
+        # phosphor-pack-validate --emit-preamble writes stay out.
         install(DIRECTORY "${PHOSPHOR_${upper}_PACKS_DIR}/"
                 DESTINATION "${dataDir}/${PHOSPHOR_${upper}_PACKS_DATA_SUBDIR}"
                 PATTERN ".*" EXCLUDE

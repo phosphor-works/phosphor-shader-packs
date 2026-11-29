@@ -12,8 +12,8 @@ identifier, joined with AND to a permissive upstream licence where the file
 incorporates one. Every curve in curves/ parses, and its name is its file name.
 
 What a pack's GLSL compiles to, and whether its parameters match its shader,
-is checked by the applications that draw the packs, against the commit
-they pin (PlasmaZones' plasmazones-shader-validate).
+is checked by phosphor-pack-validate from phosphor-engine-libs, which CI
+runs over every pack.
 """
 
 import json

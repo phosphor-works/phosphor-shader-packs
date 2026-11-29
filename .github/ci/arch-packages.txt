@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
+#
+# The Arch packages the Validate job installs to build phosphor-pack-validate
+# from the pinned phosphor-engine-libs tree and to run it. One package per
+# line. A comment after `#` is ignored.
+base-devel
+git
+cmake
+ninja
+extra-cmake-modules
+qt6-base
+qt6-declarative
+qt6-shadertools
+qt6-svg
+qt6-wayland
+wayland
+wayland-protocols
+vulkan-headers
+kglobalaccel
+kirigami
+plasma-activities
+mesa
+# The checker compiles the compositor's stages through glslangValidator.
+glslang

@@ -39,8 +39,8 @@ family under `share/phosphor-works/`.
 
 ## Build and test
 
-There is nothing to compile here. CI (`.github/workflows/ci.yml`) runs three steps on every push to `main` and every
-pull request:
+There is nothing to compile here. CI (`.github/workflows/ci.yml`) runs two jobs on every push to `main` and every pull
+request. The `check` job runs three steps:
 
 - `python3 scripts/check.py` (standard library only, read-only): the metadata parses, ids and shader files match,
   includes resolve, every shader has an SPDX copyright and a license of `LGPL-2.1-or-later` or `GPL-3.0-or-later`,
@@ -48,10 +48,13 @@ pull request:
 - `reuse lint`.
 - A standalone `cmake --install` into a staging prefix.
 
-check.py does not compile GLSL or compare parameters with the shader. PlasmaZones does that, against the commit it
-pins: `plasmazones-shader-validate` with `--surface`, `--animation`, `--overlay` or `--pointer`, and its JSON schema
-gate (`scripts/validate-json-schemas.py`). Before a pull request that changes GLSL or metadata, run
-`plasmazones-shader-validate --<family> <pack dirs>` from a PlasmaZones build over this checkout's packs.
+check.py does not compile GLSL or compare parameters with the shader. The `validate` job does: it builds
+`phosphor-pack-validate` from the phosphor-engine-libs commit that `cmake/PhosphorShaderPacksDependencies.cmake` pins
+(Arch packages in `.github/ci/arch-packages.txt`) and runs it with `--surface`, `--animation`, `--overlay` and
+`--pointer` over each family. The JSON schema gate (`scripts/validate-json-schemas.py`) runs in PlasmaZones, against the
+commit it pins. Before a pull request that changes GLSL or metadata, run `phosphor-pack-validate --<family> <pack dirs>`
+from a PlasmaZones or phosphor-engine-libs build over this checkout's packs, and the schema gate from PlasmaZones with
+`PHOSPHOR_SHADER_PACKS_DIR=<checkout>`.
 
 ## Rules
 
