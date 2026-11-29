@@ -2,7 +2,7 @@
     "id": "strip-jelly",
     "name": "Strip Jelly",
     "description": "The strip wobbles like a soft body while it scrolls. The rows to either side of the strip's middle lag behind it, so the content bows in the direction of travel and relaxes straight as the strip settles.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Physics",
     "appliesTo": ["strip"],

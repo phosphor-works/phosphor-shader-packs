@@ -2,7 +2,7 @@
     "id": "desktop-crosszoom",
     "name": "Desktop Cross Zoom",
     "description": "Zooms and blurs the outgoing desktop into the incoming one for a cinematic switch.",
-    "author": "PlasmaZones (ported from GL-Transitions CrossZoom by rectalogic, MIT)",
+    "author": "Phosphor Works (ported from GL-Transitions CrossZoom by rectalogic, MIT)",
     "version": "1.0",
     "category": "Zoom",
     "appliesTo": ["desktop"],

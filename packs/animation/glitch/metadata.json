@@ -2,7 +2,7 @@
     "id": "glitch",
     "name": "Glitch",
     "description": "Digital glitch transition with RGB offset and block displacement",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Glitch",
     "fragmentShader": "effect.frag",

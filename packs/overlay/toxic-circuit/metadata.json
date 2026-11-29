@@ -3,7 +3,7 @@
     "name": "Toxic Circuit",
     "category": "Cyberpunk",
     "description": "A cyberpunk venom overlay with glowing circuit traces, toxic drip effects, digital corruption, and neon shimmer, inspired by the Neon Venom aesthetic",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "parameters": [

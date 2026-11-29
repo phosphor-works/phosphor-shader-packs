@@ -3,7 +3,7 @@
     "name": "Magnetic Field",
     "category": "Energy",
     "description": "Mouse-reactive magnetic field effect with orbiting particles and energy waves",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "vertexShader": "zone.vert",

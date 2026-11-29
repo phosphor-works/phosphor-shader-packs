@@ -2,7 +2,7 @@
     "id": "pixel-wheel",
     "name": "Pixel Wheel",
     "description": "A pixelated clockwise spoke dissolve. Pixels fade away in spinning wedge sectors around the window centre",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Pixelation",
     "fragmentShader": "effect.frag",

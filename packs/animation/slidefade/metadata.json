@@ -2,7 +2,7 @@
     "id": "slidefade",
     "name": "Slide Fade",
     "description": "Combined slide and opacity fade transition with soft edge",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Slide",
     "fragmentShader": "effect.frag",

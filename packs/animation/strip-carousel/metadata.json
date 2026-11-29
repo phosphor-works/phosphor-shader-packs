@@ -2,7 +2,7 @@
     "id": "strip-carousel",
     "name": "Strip Carousel",
     "description": "The strip tilts like a spinning drum while it scrolls. The side the content slides toward leans away with a gentle perspective and shade, and the strip flattens back out as it settles.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Distortion",
     "appliesTo": ["strip"],

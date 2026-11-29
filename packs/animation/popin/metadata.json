@@ -2,7 +2,7 @@
     "id": "popin",
     "name": "Pop In",
     "description": "Scale-from-center pop-in with overshoot and opacity fade",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Slide",
     "fragmentShader": "effect.frag",

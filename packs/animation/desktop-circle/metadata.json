@@ -2,7 +2,7 @@
     "id": "desktop-circle",
     "name": "Desktop Circle",
     "description": "Reveals the incoming desktop through a growing circle, or closes the outgoing one into a shrinking circle.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Reveal",
     "appliesTo": ["desktop"],

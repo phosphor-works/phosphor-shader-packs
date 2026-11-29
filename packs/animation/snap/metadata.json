@@ -2,7 +2,7 @@
     "id": "snap",
     "name": "Snap",
     "description": "A Thanos-style snap. The surface shatters into 10 randomized layers that fly toward a vanishing point, with different direction and re-form curves.",
-    "author": "PlasmaZones (ported from liixini/shaders, https://github.com/liixini/shaders)",
+    "author": "Phosphor Works (ported from liixini/shaders, https://github.com/liixini/shaders)",
     "version": "1.0",
     "category": "Particle",
     "fragmentShader": "effect.frag",

@@ -2,7 +2,7 @@
     "id": "phosphor-scan",
     "name": "Phosphor Scan",
     "description": "The window powers on like a phosphor screen. A bright beam scans down the surface leaving a glowing persistence trail that settles into the image, faint scanlines fade as the picture stabilises, and the beam carries the brand gradient from cyan to rose. Closing powers the screen back down through the same scan.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Reveal",
     "fragmentShader": "effect.frag",

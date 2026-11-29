@@ -3,7 +3,7 @@
     "name": "Voxel Terrain",
     "category": "3D",
     "description": "Fly through an infinite 3D voxel world with floating islands and overhangs. Audio drives the wireframe glow, face emission, and volumetric haze while the geometry stays stable. Dark and moody, with bright neon edges that pulse to the beat. Enable CAVA audio visualization in settings.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "multipass": true,

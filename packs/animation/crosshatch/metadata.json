@@ -2,7 +2,7 @@
     "id": "crosshatch",
     "name": "Crosshatch",
     "description": "A crosshatch reveal using a random diagonal threshold with radial falloff from the center.",
-    "author": "PlasmaZones (ported from liixini/shaders, https://github.com/liixini/shaders)",
+    "author": "Phosphor Works (ported from liixini/shaders, https://github.com/liixini/shaders)",
     "version": "1.0",
     "category": "Tile",
     "fragmentShader": "effect.frag",

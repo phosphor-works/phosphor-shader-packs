@@ -2,7 +2,7 @@
     "id": "slide",
     "name": "Slide",
     "description": "Directional slide transition with configurable direction",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Slide",
     "fragmentShader": "effect.frag",

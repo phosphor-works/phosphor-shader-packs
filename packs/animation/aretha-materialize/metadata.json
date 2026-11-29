@@ -2,7 +2,7 @@
     "id": "aretha-materialize",
     "name": "Aretha Materialize",
     "description": "The window resolves hexagon by hexagon along a diagonal data sweep, with a glowing cyan leading edge, chromatic glitch, and scanlines in the Aretha / Ghost-in-the-Shell style.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Glitch",
     "fragmentShader": "effect.frag",

@@ -3,7 +3,7 @@
     "name": "Cosmic Flow",
     "category": "Organic",
     "description": "Flowing fractal noise with an animated color palette and mesmerizing organic patterns",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "parameters": [

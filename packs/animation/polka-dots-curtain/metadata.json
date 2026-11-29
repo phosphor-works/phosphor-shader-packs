@@ -2,7 +2,7 @@
     "id": "polka-dots-curtain",
     "name": "Polka Dots Curtain",
     "description": "A polka-dots curtain where the reveal threshold scales with distance from the origin, so dots open faster near a corner.",
-    "author": "PlasmaZones (ported from liixini/shaders, https://github.com/liixini/shaders)",
+    "author": "Phosphor Works (ported from liixini/shaders, https://github.com/liixini/shaders)",
     "version": "1.0",
     "category": "Tile",
     "fragmentShader": "effect.frag",

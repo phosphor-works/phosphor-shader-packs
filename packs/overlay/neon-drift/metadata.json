@@ -3,7 +3,7 @@
     "name": "KDE Neon Drift",
     "category": "Branded",
     "description": "A procedural KDE Neon gear logo drawn as SDF geometry drifts through the scene. Concentric rings, radial teeth, and orbital dots animate with per-part audio reactivity, bass shatter, shockwave rings, and edge sparks",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "parameters": [

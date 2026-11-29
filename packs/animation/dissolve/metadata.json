@@ -2,7 +2,7 @@
     "id": "dissolve",
     "name": "Dissolve",
     "description": "Noise-based dissolve transition with configurable grain",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Fade",
     "fragmentShader": "effect.frag",

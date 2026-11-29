@@ -2,7 +2,7 @@
     "id": "perlin",
     "name": "Perlin",
     "description": "A Perlin-noise threshold reveal where the surface appears as noise crosses the rising progress threshold.",
-    "author": "PlasmaZones (ported from liixini/shaders, https://github.com/liixini/shaders)",
+    "author": "Phosphor Works (ported from liixini/shaders, https://github.com/liixini/shaders)",
     "version": "1.0",
     "category": "Tile",
     "fragmentShader": "effect.frag",

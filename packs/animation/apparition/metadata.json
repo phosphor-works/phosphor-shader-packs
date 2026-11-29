@@ -2,7 +2,7 @@
     "id": "apparition",
     "name": "Apparition",
     "description": "Window violently sucks into a swirling void with shake, twirl, and suction distortion",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Distortion",
     "fragmentShader": "effect.frag",

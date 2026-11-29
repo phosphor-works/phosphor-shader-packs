@@ -2,7 +2,7 @@
     "id": "windtrail",
     "name": "WindTrail",
     "description": "A smooth curved ribbon streams behind the pointer, widest where you were moving fastest and narrowing along its length toward the older end. It appears once the pointer passes the activation speed and fades away again as the pointer comes to rest. A fast flick leaves a long thick streak and a slow drag leaves a thin one. The path is smoothed before it is drawn, so an unsteady hand still gets a clean curve.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Trail",
     "fragmentShader": "effect.frag",

@@ -2,7 +2,7 @@
     "id": "hexagon",
     "name": "Hexagon",
     "description": "A Tron-style hex-tile dissolve. The window splits into shrinking hexagonal tiles overlaid with glowing edge lines",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Tile",
     "fragmentShader": "effect.frag",

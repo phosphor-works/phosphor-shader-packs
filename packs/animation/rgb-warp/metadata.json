@@ -2,7 +2,7 @@
     "id": "rgb-warp",
     "name": "RGB Warp",
     "description": "A vertical chromatic-aberration ripple. The RGB channels lift off the top of the window at slightly different speeds",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Glitch",
     "fragmentShader": "effect.frag",

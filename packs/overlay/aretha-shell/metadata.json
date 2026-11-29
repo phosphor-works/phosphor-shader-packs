@@ -3,7 +3,7 @@
     "name": "Aretha Shell",
     "category": "Cyberpunk",
     "description": "Ghost in the Shell inspired cyberpunk effect with color grading, hex grid, and data streams",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "fragmentShader": "effect.frag",
     "parameters": [

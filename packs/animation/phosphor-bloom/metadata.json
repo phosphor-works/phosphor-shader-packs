@@ -2,7 +2,7 @@
     "id": "phosphor-bloom",
     "name": "Phosphor Bloom",
     "description": "The window fills with light along a diagonal sweep in the official Phosphor style. Ahead of the front the surface is a dark navy silhouette, and the front itself carries the brand gradient from cyan to rose with a soft shimmering glow.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Reveal",
     "fragmentShader": "effect.frag",

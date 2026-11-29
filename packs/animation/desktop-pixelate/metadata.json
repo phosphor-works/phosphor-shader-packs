@@ -2,7 +2,7 @@
     "id": "desktop-pixelate",
     "name": "Desktop Pixelate",
     "description": "Cross-fades between desktops through a mosaic of pixel blocks that grow then shrink.",
-    "author": "PlasmaZones (ported from GL-Transitions pixelize by gre, MIT)",
+    "author": "Phosphor Works (ported from GL-Transitions pixelize by gre, MIT)",
     "version": "1.0",
     "category": "Pixelation",
     "appliesTo": ["desktop"],

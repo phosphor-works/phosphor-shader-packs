@@ -2,7 +2,7 @@
     "id": "desktop-dissolve",
     "name": "Desktop Dissolve",
     "description": "Dissolves the outgoing desktop into the incoming one through a field of random speckles.",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Dissolve",
     "appliesTo": ["desktop"],

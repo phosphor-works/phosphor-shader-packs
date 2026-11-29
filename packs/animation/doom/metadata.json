@@ -2,7 +2,7 @@
     "id": "doom",
     "name": "Doom",
     "description": "Pixel columns melt downward at noise-randomized speeds, sliding off the bottom edge",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Pixelation",
     "fragmentShader": "effect.frag",

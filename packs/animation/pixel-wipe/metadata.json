@@ -2,7 +2,7 @@
     "id": "pixel-wipe",
     "name": "Pixel Wipe",
     "description": "Pixelated radial dissolve emanating from a configurable origin point",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Pixelation",
     "fragmentShader": "effect.frag",

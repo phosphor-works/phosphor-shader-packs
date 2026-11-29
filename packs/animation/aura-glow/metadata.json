@@ -2,7 +2,7 @@
     "id": "aura-glow",
     "name": "Aura Glow",
     "description": "The window crops into a colour-shifting glowing orb that fades out, using a square-to-circle gradient with a hue-cycling rim",
-    "author": "PlasmaZones",
+    "author": "Phosphor Works",
     "version": "1.0",
     "category": "Fade",
     "fragmentShader": "effect.frag",
