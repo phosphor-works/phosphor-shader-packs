@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+#
+# The PhosphorShaderPacks package: the installed packs and curves, for an
+# application that uses the packaged packs instead of the pinned archive.
+#
+#   find_package(PhosphorShaderPacks REQUIRED)
+#
+# It sets the same variables as cmake/PhosphorShaderPacks.cmake in the source
+# tree, with each folder variable naming the installed family.
+# phosphor_install_shader_packs() does nothing here: this package installed
+# the packs already.
+
+@PACKAGE_INIT@
+
+set(PHOSPHOR_SHADER_PACKS_FAMILIES surface animation overlay pointer curves)
+
+set_and_check(PHOSPHOR_SURFACE_PACKS_DIR "@PACKAGE_PHOSPHOR_SURFACE_PACKS_INSTALL_DIR@")
+set_and_check(PHOSPHOR_ANIMATION_PACKS_DIR "@PACKAGE_PHOSPHOR_ANIMATION_PACKS_INSTALL_DIR@")
+set_and_check(PHOSPHOR_OVERLAY_PACKS_DIR "@PACKAGE_PHOSPHOR_OVERLAY_PACKS_INSTALL_DIR@")
+set_and_check(PHOSPHOR_POINTER_PACKS_DIR "@PACKAGE_PHOSPHOR_POINTER_PACKS_INSTALL_DIR@")
+set_and_check(PHOSPHOR_CURVES_DIR "@PACKAGE_PHOSPHOR_CURVES_INSTALL_DIR@")
+
+set(PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR "@PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR@")
+set(PHOSPHOR_ANIMATION_PACKS_DATA_SUBDIR "@PHOSPHOR_ANIMATION_PACKS_DATA_SUBDIR@")
+set(PHOSPHOR_OVERLAY_PACKS_DATA_SUBDIR "@PHOSPHOR_OVERLAY_PACKS_DATA_SUBDIR@")
+set(PHOSPHOR_POINTER_PACKS_DATA_SUBDIR "@PHOSPHOR_POINTER_PACKS_DATA_SUBDIR@")
+set(PHOSPHOR_CURVES_DATA_SUBDIR "@PHOSPHOR_CURVES_DATA_SUBDIR@")
+set(PHOSPHOR_SHADER_PACKS_INSTALLED TRUE)
+
+function(phosphor_install_shader_packs)
+endfunction()
+
+check_required_components(PhosphorShaderPacks)

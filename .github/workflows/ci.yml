@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: LGPL-2.1-or-later
 #
-# Every push to main and every PR: the packs are well formed and every file's
-# licence is declared, and the standalone install still installs them.
+# Every push to main and every PR: the packs and curves are well formed, every
+# file's licence is declared, and the standalone install installs every family.
 name: CI
 
 on:
@@ -26,4 +26,7 @@ jobs:
         run: |
           cmake -B build
           cmake --install build --prefix "$RUNNER_TEMP/stage"
-          test -f "$RUNNER_TEMP/stage/share/phosphor-works/shaders/surface/shared/surface_lib.glsl"
+          for f in shaders/surface/shared/surface_lib.glsl shaders/animations/shared/animation_uniforms.glsl \
+                   shaders/overlays/shared/common.glsl shaders/pointer/shared/pointer_uniforms.glsl curves/cubic-in.json; do
+            test -f "$RUNNER_TEMP/stage/share/phosphor-works/$f"
+          done

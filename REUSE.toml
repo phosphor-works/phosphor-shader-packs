@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: CC0-1.0
 #
 # Licences for files that cannot carry an SPDX header. Every shader states its
-# own: the packs' shared contract and most packs are LGPL-2.1-or-later, and
-# seven .frag files that are GPL-3.0-or-later say so in their headers. Pack
-# metadata is LGPL-2.1-or-later throughout.
+# own in its header: most are LGPL-2.1-or-later, and the rest are
+# GPL-3.0-or-later. Pack metadata and the curves are LGPL-2.1-or-later
+# throughout.
 
 version = 1
 
 [[annotations]]
-path = "packs/*/metadata.json"
+path = ["packs/*/*/metadata.json", "curves/*.json"]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
 
@@ -17,3 +17,10 @@ SPDX-License-Identifier = "LGPL-2.1-or-later"
 path = [".gitignore", "README.md", ".claude/settings.json"]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"
 SPDX-License-Identifier = "CC0-1.0"
+
+# The textures of three animation packs that port Burn-My-Windows, with the
+# pack's shader.
+[[annotations]]
+path = ["packs/animation/broken-glass/shards.png", "packs/animation/matrix/matrix-font.png", "packs/animation/paint-brush/brush.png"]
+SPDX-FileCopyrightText = ["2026 Phosphor Works Team", "2021-2024 Simon Schneegans (Burn-My-Windows)"]
+SPDX-License-Identifier = "GPL-3.0-or-later"

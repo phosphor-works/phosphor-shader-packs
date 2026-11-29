@@ -3,7 +3,8 @@
 
 # Changelog
 
-This file records each release of phosphor-surface-packs, the surface shader packs.
+This file records each release of phosphor-shader-packs, the shader packs and animation curves that the suite
+shares. Up to 0.1.0, the repository was phosphor-surface-packs and held the surface packs only.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html), as the phosphor-works conventions say.
@@ -12,12 +13,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ### Added
 
-- A `PhosphorSurfacePacks` CMake package, installed with the packs. An application that uses the packaged packs
-  finds it with `find_package(PhosphorSurfacePacks)`, which sets `PHOSPHOR_SURFACE_PACKS_DIR` to the installed packs.
+- The animation, overlay and pointer packs and the animation curves, from PlasmaZones. They install to
+  `share/phosphor-works/shaders/animations`, `shaders/overlays`, `shaders/pointer` and `curves`, as before.
+- A `PhosphorShaderPacks` CMake package, installed with the packs. An application that uses the packaged packs
+  finds it with `find_package(PhosphorShaderPacks)`, which sets the folder of each installed family.
+
+### Changed
+
+- The repository is phosphor-shader-packs. The surface packs moved from `packs/` to `packs/surface/`.
+- `cmake/PhosphorSurfacePacks.cmake` is `cmake/PhosphorShaderPacks.cmake`, and `phosphor_install_surface_packs()` is
+  `phosphor_install_shader_packs([FAMILY...])`. `PHOSPHOR_SURFACE_PACKS_DIR` names `packs/surface/`.
 
 ## [0.1.0] - 2026-11-26
 
 The first release. It holds the surface shader packs that the suite ships, in `packs/`. The tag `v0.1.0` is commit `572e2240`, which PlasmaZones and Lambent pin.
 
-[Unreleased]: https://github.com/phosphor-works/phosphor-surface-packs/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/phosphor-works/phosphor-surface-packs/releases/tag/v0.1.0
+[Unreleased]: https://github.com/phosphor-works/phosphor-shader-packs/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/phosphor-works/phosphor-shader-packs/releases/tag/v0.1.0

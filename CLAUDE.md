@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 
 <!-- BEGIN shared: tools/sync writes this block from workspace/sync/claude-header.md. Change it there. -->
-# phosphor-surface-packs
+# phosphor-shader-packs
 
 This file has two parts. The rules that every phosphor-works repository follows come first, from the conventions of
 the workspace repository, imported below. The sections after them belong to this repository only: what it is, its
@@ -20,18 +20,22 @@ fit each prompt.
 
 ## Overview
 
-The surface decoration shader packs (borders, glows, shadows, blur, glass and animated backdrops) that the
-phosphor-works apps draw around windows, panels and popups. The repository is data only: GLSL, pack metadata and a
-CMake helper that installs them to `share/phosphor-works/shaders/surface`.
+The shader packs and animation curves that the phosphor-works apps share: surface decoration packs (borders, glows,
+shadows, blur, glass and animated backdrops), window and desktop transition packs, zone overlay packs, pointer packs,
+and the curves. The repository is data only: GLSL, pack metadata, curve JSON and a CMake helper that installs each
+family under `share/phosphor-works/`.
 
 ## Layout
 
-- `packs/<id>/` is one pack: `metadata.json` and its GLSL (most packs have one `effect.frag`).
-- `packs/shared/` is the surface family's contract: `surface_uniforms.glsl`, `surface.vert`, the helpers every pack
-  includes (`surface_lib.glsl`, `surface_color.glsl`, `surface_blur.glsl` and others) and the Kawase and Gaussian
-  blur passes a pack names as `builtin:` in `bufferShaders`.
-- `cmake/PhosphorSurfacePacks.cmake` sets `PHOSPHOR_SURFACE_PACKS_DIR` and `PHOSPHOR_SURFACE_PACKS_DATA_SUBDIR` and
-  defines `phosphor_install_surface_packs()`. The root `CMakeLists.txt` only installs the packs, for a distribution.
+- `packs/<family>/<id>/` is one pack: `metadata.json` and its GLSL (most packs have one `effect.frag`). The families
+  are `surface`, `animation`, `overlay` and `pointer`.
+- `packs/<family>/shared/` is the family's contract: its uniform block, its vertex stage and the helpers its packs
+  include. `packs/surface/shared/` also has the Kawase and Gaussian blur passes that a surface pack names as
+  `builtin:` in `bufferShaders`.
+- `curves/<name>.json` is one animation curve.
+- `cmake/PhosphorShaderPacks.cmake` sets `PHOSPHOR_<FAMILY>_PACKS_DIR`, `PHOSPHOR_<FAMILY>_PACKS_DATA_SUBDIR`,
+  `PHOSPHOR_CURVES_DIR` and `PHOSPHOR_CURVES_DATA_SUBDIR`, and defines `phosphor_install_shader_packs([FAMILY...])`.
+  The root `CMakeLists.txt` only installs every family and the `PhosphorShaderPacks` package, for a distribution.
 
 ## Build and test
 
@@ -39,37 +43,41 @@ There is nothing to compile here. CI (`.github/workflows/ci.yml`) runs three ste
 pull request:
 
 - `python3 scripts/check.py` (standard library only, read-only): the metadata parses, ids and shader files match,
-  includes resolve, and every shader has an SPDX copyright and a license of `LGPL-2.1-or-later` or
-  `GPL-3.0-or-later`, optionally joined with `AND` to `BSD-3-Clause` or `MIT`.
+  includes resolve, every shader has an SPDX copyright and a license of `LGPL-2.1-or-later` or `GPL-3.0-or-later`,
+  optionally joined with `AND` to `BSD-3-Clause` or `MIT`, and each curve's `name` is its file name.
 - `reuse lint`.
 - A standalone `cmake --install` into a staging prefix.
 
 check.py does not compile GLSL or compare parameters with the shader. PlasmaZones does that, against the commit it
-pins: `plasmazones-shader-validate --surface` and its JSON schema gate (`scripts/validate-json-schemas.py`).
-Before a pull request that changes GLSL or metadata, run `plasmazones-shader-validate --surface <pack dirs>` from a
-PlasmaZones build over this checkout's packs, and the schema gate with `PHOSPHOR_SURFACE_PACKS_DIR=<checkout>/packs`.
+pins: `plasmazones-shader-validate` with `--surface`, `--animation`, `--overlay` or `--pointer`, and its JSON schema
+gate (`scripts/validate-json-schemas.py`). Before a pull request that changes GLSL or metadata, run
+`plasmazones-shader-validate --<family> <pack dirs>` from a PlasmaZones build over this checkout's packs.
 
 ## Rules
 
 ### The pack format
 
-- The metadata `id` must equal the directory name. `fragmentShader`, `vertexShader` and every non-`builtin:` entry
-  of `bufferShaders` must name a file in the pack. An `#include` resolves beside the shader or in `packs/shared/`.
-- The schema is `data/schemas/surface-metadata.schema.json` in phosphor-libs, and the renderer is
-  `libs/phosphor-surface` there. The uniform block in `surface_uniforms.glsl` is mirrored by `SurfaceUniforms` in
-  phosphor-surface's `SurfaceShaderUniforms.h` (672 bytes, pinned by `static_assert`), so a contract change is a
-  change set with phosphor-libs.
+- The metadata `id` must equal the directory name. `fragmentShader`, `vertexShader`, `bufferShader` and every
+  non-`builtin:` entry of `bufferShaders` must name a file in the pack. An `#include` resolves beside the shader or in
+  the family's `shared/`.
+- The schemas are in `data/schemas/` of phosphor-libs (`surface-metadata`, `animation-metadata`, `shader-metadata`
+  for overlays, `pointer-metadata`, `curve`). The renderers are `libs/phosphor-surface`, `libs/phosphor-animation`
+  and `libs/phosphor-pointer` there, and `libs/phosphor-zone-rendering` in phosphor-engine-libs. Each family's
+  uniform block is mirrored by a C++ struct in its library (for example `SurfaceUniforms` in phosphor-surface's
+  `SurfaceShaderUniforms.h`, pinned by `static_assert`), so a contract change is a change set with that library.
 - Metadata `name`, `description` and parameter descriptions are user-facing text.
+- The install subdirectory of each family is part of the contract. The apps and the users' own packs use it.
 
 ### Licensing
 
-REUSE governs the repository. Each shader states its own license in its header. The shared contract and most packs
-are `LGPL-2.1-or-later`. Seven `.frag` files are `GPL-3.0-or-later` (`blur`, `duotone`, `frosted-glass`, `glass`,
-`mosaic`, `rain-glass`, `rippled-glass`). `glass` ports kwin-effects-glass and carries a second
-`SPDX-FileCopyrightText` for it. The vibrancy block in `shared/surface_color.glsl` ports Hyprland and is
-`LGPL-2.1-or-later AND BSD-3-Clause`. A new pack is LGPL unless it incorporates copyleft upstream code. Metadata
-JSON, `.gitignore`, `README.md` and `.claude/settings.json` are licensed in `REUSE.toml`. The license texts are in
-`LICENSES/`.
+REUSE governs the repository. Each shader states its own license in its header. Most surface, animation and pointer
+shaders and their shared contracts are `LGPL-2.1-or-later`. The whole overlay family is `GPL-3.0-or-later`. Seven
+surface `.frag` files (`blur`, `duotone`, `frosted-glass`, `glass`, `mosaic`, `rain-glass`, `rippled-glass`) and the
+animation packs that port Burn-My-Windows are `GPL-3.0-or-later` too. A file that ports upstream code carries a
+second `SPDX-FileCopyrightText` for it. The vibrancy block in `packs/surface/shared/surface_color.glsl` ports Hyprland
+and is `LGPL-2.1-or-later AND BSD-3-Clause`. A new pack is LGPL unless it incorporates copyleft upstream code.
+Metadata JSON, the curves, the textures, `.gitignore`, `README.md` and `.claude/settings.json` are licensed in
+`REUSE.toml`. The license texts are in `LICENSES/`.
 
 ## Other repositories
 
@@ -79,4 +87,4 @@ PlasmaZones and Lambent pin a commit of this repository by archive URL and SHA-2
 change is a pull request here, then a pin bump in each app: `cmake/PlasmaZonesDependencies.cmake` and the
 PlasmaZones packaging (`packaging/nix/package.nix`, `arch/PKGBUILD`, `rpm/plasmazones.spec`), and
 `cmake/LambentDependencies.cmake` with Lambent's `packaging/nix/package.nix`. A pin that moves past a breaking
-commit (`refactor!:`) needs the app-side change in the same bump.
+commit (`feat!:` or `refactor!:`) needs the app-side change in the same bump.
