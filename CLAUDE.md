@@ -51,7 +51,7 @@ request. The `check` job runs three steps:
 check.py does not compile GLSL or compare parameters with the shader. The `validate` job does: it builds
 `phosphor-pack-validate` from the phosphor-engine-libs commit that `cmake/PhosphorShaderPacksDependencies.cmake` pins
 (Arch packages in `.github/ci/arch-packages.txt`) and runs it with `--surface`, `--animation`, `--overlay` and
-`--pointer` over each family. The JSON schema gate (`scripts/validate-json-schemas.py`) runs in PlasmaZones, against the
+`--pointer` over each family. The JSON schema gate (`tools/validate-json-schemas.py`) runs in PlasmaZones, against the
 commit it pins. Before a pull request that changes GLSL or metadata, run `phosphor-pack-validate --<family> <pack dirs>`
 from a PlasmaZones or phosphor-engine-libs build over this checkout's packs, and the schema gate from PlasmaZones with
 `PHOSPHOR_SHADER_PACKS_DIR=<checkout>`.

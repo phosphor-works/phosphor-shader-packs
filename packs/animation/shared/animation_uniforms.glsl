@@ -60,7 +60,7 @@
 // `<PhosphorAnimation/AnimationUniformExtension.h>`.
 // If any assert fails after a C++-side change, this header has to move
 // in lockstep. The bake test in
-// `tests/unit/ui/shaders/test_animation_shader_bake.cpp` surfaces
+// `plasmazones/tests/ui/shaders/test_animation_shader_bake.cpp` surfaces
 // GLSL-side drift by running `qsb` over every daemon-eligible shader.
 
 #ifndef PHOSPHOR_ANIMATION_UNIFORMS_GLSL
