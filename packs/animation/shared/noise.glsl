@@ -28,8 +28,8 @@
 // at one location is visually deterministic. Different surfaces (or
 // the same surface moved to a new position) get different seeds. This
 // trade-off keeps the function pure-uniform (no leg-attach plumbing
-// needed) at the cost of cross-leg variability; ports that need true
-// per-leg randomness should mix in a leg-unique input themselves.
+// needed) at the cost of cross-leg variability. A port that needs a new
+// seed on each leg reads `iLegSeed` instead (see animation_uniforms.glsl).
 //
 // Requires `iSurfaceScreenPos` to be in scope, which means the caller
 // must include `<animation_uniforms.glsl>` BEFORE `<noise.glsl>`.

@@ -75,9 +75,9 @@
 //
 // WHAT IS ACTUALLY BOUND ON THIS PASS. StripTransitionManager caches and
 // pushes exactly: uStrip (unit 0), uBelow (unit 1), iTime, iResolution,
-// iFrame, iStripMotion, iStripAxis, iStripRect, plus the customParams /
-// customColors pools behind p_<id>. uBelow is always live even when the
-// pack never samples it, because the entry point's re-composite does.
+// iFrame, iLegSeed, iStripMotion, iStripAxis, iStripRect, plus the
+// customParams / customColors pools behind p_<id>. uBelow is always live even
+// when the pack never samples it, because the entry point's re-composite does.
 // NOTE iResolution carries DEVICE pixels on this pass (the manager uploads
 // viewport.deviceSize()), unlike the per-window path where it is logical —
 // same convention as the desktop transitions. EVERY other uniform the
@@ -96,7 +96,7 @@
 //     own noise) derives its value from iSurfaceScreenPos, so it is a
 //     constant 0.0 on every fragment of every strip pass. A pack that varies
 //     anything per-surface through it gets no variation at all. Seed off
-//     iTime or the uv instead.
+//     iLegSeed, iTime or the uv instead.
 //   - iStripAxis is bound by StripTransitionManager, and it is the one uniform
 //     here whose zero default is catastrophic rather than merely wrong. At
 //     vec2(0) stripAxisOffset() returns vec2(0), so every displacing pack

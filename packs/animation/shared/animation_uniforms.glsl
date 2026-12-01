@@ -53,7 +53,7 @@
 // Layout-drift guard: the offsets in the UBO branch MUST stay aligned
 // with `PhosphorShaders::BaseUniforms`. The C++ side enforces that via
 // `static_assert(offsetof(...))` in `<PhosphorShaders/BaseUniforms.h>`
-// for every BASE field declared below (through iIsReversed at 660); the
+// for every BASE field declared below (through iLegSeed at 664). The
 // extension tail (iSurfaceScreenPos .. iMoveMesh, bytes 672-1343, 1344
 // total) is supplied by AnimationUniformExtension and
 // pinned by the size static_asserts in
@@ -164,6 +164,15 @@ uniform float iTimeHi;
 // here for an asymmetric pack that cannot auto-mirror. See UBO branch below
 // for the full contract.
 uniform int iIsReversed;
+// Per-leg random seed in [0, 1). The host draws a fresh value when a leg
+// starts and holds it for the whole leg. A pack that wants a new random
+// pattern on every play, and a stable one within a play, offsets its hash
+// input by this value. Scale the value before you add it, for example
+// `hash12(cell + iLegSeed * 1000.0)`. A hash gives a new pattern for almost
+// any offset, but a smooth noise such as simplex2D moves less than one cell
+// for an offset below 1, so its pattern changes only a little.
+// See the UBO branch below for the full contract.
+uniform float iLegSeed;
 // .xy = surface origin in logical-screen pixels; .zw = (screenW, screenH).
 // Vertex / fragment shaders that need to know where the surface sits on
 // its host screen (fly-in from closest edge, screen-relative noise) read
@@ -329,11 +338,9 @@ uniform vec4 iLayerRectInTexture;
 // auto-aligned to offset 592 by std140 (rule 4 → 16-byte boundary),
 // implicitly filling the same 8 bytes the C struct's
 // `_pad_after_audioSpectrum[2]` covers. Likewise `iSurfaceScreenPos`
-// below is auto-aligned to a 16-byte boundary (rule 3, the vec4 rule — the
-// field IS a vec4, and std140's rule 2 is the 8-byte vec2 case, which would
-// not have moved 664 to 672),
-// bridging the 8 bytes C's `_pad_after_iIsReversed[2]` owns after
-// `iIsReversed` at 660 and landing the base block at 672 bytes. The
+// below is a vec4, so std140 rule 3 aligns it to a 16-byte boundary. That
+// bridges the 4 bytes that the C struct's `_pad_after_iLegSeed` owns after
+// `iLegSeed` at 664, and lands the base block at 672 bytes. The
 // iSurfaceScreenPos .. iMoveMesh tail then extends the AnimationUniforms
 // UBO block to 1344 bytes (it is supplied by AnimationUniformExtension,
 // not BaseUniforms, which stays pinned at 672).
@@ -380,11 +387,22 @@ layout(std140, binding = 0) uniform AnimationUniforms {
                                  //              flip alone can't express the open-vs-
                                  //              close difference (e.g. matrix's rain
                                  //              direction + windowAlpha reveal).
-    // implicit 8-byte std140 pad here — `vec4 iSurfaceScreenPos` below
+    float iLegSeed;              // offset 664, a per-leg random seed in [0, 1).
+                                 //              The host draws a fresh value
+                                 //              when a leg starts (SurfaceAnimator
+                                 //              on the daemon, the window, desktop
+                                 //              and scroll passes on the kwin path)
+                                 //              and holds it for the whole leg.
+                                 //              Offset a noise input by a
+                                 //              scaled value for a new
+                                 //              pattern on each play, for
+                                 //              example
+                                 //              hash12(cell + iLegSeed * 1000.0).
+    // Implicit 4-byte std140 pad here. `vec4 iSurfaceScreenPos` below
     // has 16-byte alignment, so std140 forces the next field to offset
-    // 672. The C struct mirrors this with `_pad_after_iIsReversed[2]`
-    // (BaseUniforms' trailing pad; the anchor fields themselves live in
-    // AnimationUniformExtension).
+    // 672. The C struct mirrors this with `_pad_after_iLegSeed`, the
+    // trailing pad of BaseUniforms. The anchor fields themselves live in
+    // AnimationUniformExtension.
     vec4 iSurfaceScreenPos;      // offset 672 (16 bytes) — .xy = surface origin
                                  //              in logical-screen pixels;
                                  //              .zw = (screenWidth, screenHeight).

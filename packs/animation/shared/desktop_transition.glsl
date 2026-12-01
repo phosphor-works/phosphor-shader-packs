@@ -44,7 +44,8 @@
 //
 // WHAT IS ACTUALLY BOUND ON THIS PASS. DesktopTransitionManager caches and
 // pushes exactly: uFromDesktop, uToDesktop, iTime, iResolution, iFrame,
-// iSwitchDelta, plus the customParams / customColors pools behind p_<id>.
+// iLegSeed, iSwitchDelta, plus the customParams / customColors pools behind
+// p_<id>.
 // NOTE iResolution carries DEVICE pixels on this pass (the manager uploads
 // viewport.deviceSize()), unlike the per-window path where it is logical.
 // Aspect ratios are unaffected; anything deriving a PIXEL-scale feature size
