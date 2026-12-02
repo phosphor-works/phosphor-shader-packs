@@ -71,6 +71,11 @@ and the name of each curve. CI also runs `reuse lint`, and `phosphor-pack-valida
 and checks its parameters. `cmake/PhosphorShaderPacksDependencies.cmake` pins the phosphor-engine-libs commit that CI
 builds the checker from.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which licenses apply, and how to sign off your
+commits.
+
 ## License
 
 Most surface, animation and pointer shaders and their shared contracts are licensed under LGPL-2.1-or-later, so other
