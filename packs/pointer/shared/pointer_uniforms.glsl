@@ -180,8 +180,8 @@ layout(std140, binding = 0) uniform PointerUniforms {
     vec4 iTextureResolution[4];  // offset 592 (64)  — user texture sizes (.xy)
     float iTimeHi;               // offset 656 (4)   — wrap counterpart of iTime, unused
     int iIsReversed;             // offset 660 (4)   — base member, always 0 here
-    // implicit 8-byte std140 pad here — base region ends at 672. The base
-    // member iLegSeed (offset 664) is in this pad. Pointer packs do not
+    // Implicit 8-byte std140 pad here. The base region ends at 672. The
+    // base member iLegSeed (offset 664) is in this pad. Pointer packs do not
     // declare it, and the pointer host keeps it at 0.
 
     // ── pointer tail (PointerUniformsTail, 608 bytes) ──

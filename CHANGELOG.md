@@ -15,8 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 - The animation uniform contract declares `iLegSeed`, a random value in [0, 1) that the host draws again for each
   leg. It is a `float` at offset 664 of the UBO, in the pad after `iIsReversed`. A pack that offsets a hash by it gets
-  a new pattern on each play and a stable pattern during the play. It needs the phosphor-libs change that fills
-  the UBO slot and the PlasmaZones change that sets it on the kwin path.
+  a new pattern on each play and a stable pattern during the play. A leg that continues the visible motion of the
+  leg before it, such as a retarget, keeps that leg's value. A host that does not set the value gives 0.
   ([workspace#115](https://github.com/phosphor-works/workspace/issues/115))
 - The animation, overlay and pointer packs and the animation curves, from PlasmaZones. They install to
   `share/phosphor-works/shaders/animations`, `shaders/overlays`, `shaders/pointer` and `curves`, as before.
