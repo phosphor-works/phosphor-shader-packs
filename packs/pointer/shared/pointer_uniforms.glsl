@@ -136,7 +136,11 @@ uniform vec4 uCursorRect;
 // .y = this pack's resolved reach in DEVICE px — the radius the host inflates
 //      the damage rect by around every live sample. Read it through
 //      pointerReach() and clamp your own extents to it: nothing painted
-//      further out reaches the screen. .z .w reserved, always 0.
+//      further out reaches the screen.
+// .z = the seed of the last press, .w = the seed of the last release: a
+//      random value in [0, 1) that the host draws once for each event, 0
+//      before the first one. Read them through pointerPressSeed() and
+//      pointerReleaseSeed().
 uniform vec4 uPointerFlags;
 
 // Trail history, NEWEST FIRST. .xy canvas px, .z age in seconds (0 = this
@@ -190,7 +194,7 @@ layout(std140, binding = 0) uniform PointerUniforms {
     vec4 uPointerRelease;        // offset 704 (16)  — same shape as uPointerPress
     vec4 uPointerState;          // offset 720 (16)  — .x buttons mask, .y idle s, .z scale, .w trail count
     vec4 uCursorRect;            // offset 736 (16)  — cursor sprite rect, canvas px (x, y, w, h)
-    vec4 uPointerFlags;          // offset 752 (16)  — .x has cursor sprite; .y reach in device px; .zw reserved 0
+    vec4 uPointerFlags;          // offset 752 (16)  — .x has cursor sprite; .y reach in device px; .z press seed; .w release seed
     vec4 uPointerTrail[32];      // offset 768 (512) — newest first: .xy px, .z age s, .w speed
 };                               // total 1280 bytes, no trailing pad
 

@@ -95,7 +95,7 @@ vec4 pPointer(vec2 uv) {
     if (uPointerPress.w > 0.5 && sincePress < lifetime) {
         vec2 rel = px - uPointerPress.xy;
         if (abs(rel.x) <= reach && abs(rel.y) <= reach) {
-            vec2 seed = floor(uPointerPress.xy * 0.5);
+            vec2 seed = floor(uPointerPress.xy * 0.5) + pointerPressSeed() * 1000.0;
             vec4 c = burstColour(uPointerPress.w);
             for (int i = 0; i < kMaxBits; ++i) {
                 if (i >= count) {
@@ -118,7 +118,7 @@ vec4 pPointer(vec2 uv) {
     if (releaseCount > 0 && uPointerRelease.w > 0.5 && sinceRelease < releaseLife) {
         vec2 rel = px - uPointerRelease.xy;
         if (abs(rel.x) <= reach && abs(rel.y) <= reach) {
-            vec2 seed = floor(uPointerRelease.xy * 0.5) + 131.0;
+            vec2 seed = floor(uPointerRelease.xy * 0.5) + 131.0 + pointerReleaseSeed() * 1000.0;
             vec4 c = burstColour(uPointerRelease.w);
             for (int i = 0; i < kMaxBits; ++i) {
                 if (i >= releaseCount) {

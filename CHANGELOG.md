@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
   a new pattern on each play and a stable pattern during the play. A leg that continues the visible motion of the
   leg before it, such as a retarget, keeps that leg's value. A host that does not set the value gives 0.
   ([workspace#115](https://github.com/phosphor-works/workspace/issues/115))
+- The pointer uniform contract gives each press and each release a seed: a random value in [0, 1) in
+  `uPointerFlags.z` (the last press) and `uPointerFlags.w` (the last release), read through `pointerPressSeed()` and
+  `pointerReleaseSeed()`. The host draws it once for each event, by the rule of `iLegSeed`. Burst and Sparks offset
+  the hash of their click spray by it, so two clicks at the same pixel no longer throw the same spray.
 - The animation, overlay and pointer packs and the animation curves, from PlasmaZones. They install to
   `share/phosphor-works/shaders/animations`, `shaders/overlays`, `shaders/pointer` and `curves`, as before.
 - A `PhosphorShaderPacks` CMake package, installed with the packs. An application that uses the packaged packs
