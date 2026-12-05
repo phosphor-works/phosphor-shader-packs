@@ -383,6 +383,21 @@ float pointerSinceRelease() {
     return max(uPointerRelease.z, 0.0);
 }
 
+// The seed of the last press, and of the last release: a random value in
+// [0, 1), drawn once for each event and the same for its whole life, 0 before
+// the first one. A pack that wants a new pattern for each click, also at the
+// same pixel, offsets its hash input by the seed. Scale the seed before you
+// add it, as in `hash23(cell + pointerPressSeed() * 1000.0)`, and use a hash
+// without sin, such as the hashes of pointer_noise.glsl. This follows the
+// iLegSeed rule of the animation family (animation_uniforms.glsl).
+float pointerPressSeed() {
+    return uPointerFlags.z;
+}
+
+float pointerReleaseSeed() {
+    return uPointerFlags.w;
+}
+
 // Brand spectrum: cyan #22D3EE → blue #3B82F6 → purple #A855F7 → rose
 // #F43F5E, piecewise mixed over t in 0..1 (clamped).
 vec3 phosphorGradient(float t) {

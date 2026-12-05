@@ -201,7 +201,7 @@ vec4 pPointer(vec2 uv) {
         vec2 rel = px - origin;
         float extent = sparkExtent(sincePress, launch, gravity, size);
         if (abs(rel.x) <= extent && abs(rel.y) <= extent) {
-            vec2 seed = floor(origin * 0.5) + 91.0;
+            vec2 seed = floor(origin * 0.5) + 91.0 + pointerPressSeed() * 1000.0;
             for (int k = 0; k < kMaxSparks; ++k) {
                 if (k >= burst) {
                     break;
