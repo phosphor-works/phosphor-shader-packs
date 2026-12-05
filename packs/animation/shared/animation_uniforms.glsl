@@ -59,9 +59,10 @@
 // pinned by the size static_asserts in
 // `<PhosphorAnimation/AnimationUniformExtension.h>`.
 // If any assert fails after a C++-side change, this header has to move
-// in lockstep. The bake test in
-// `plasmazones/tests/ui/shaders/test_animation_shader_bake.cpp` surfaces
-// GLSL-side drift by running `qsb` over every daemon-eligible shader.
+// in lockstep. The GLSL side is pinned by `test_uniform_block_layout` in
+// phosphor-engine-libs (`tools/phosphor-pack-validate/tests`), which bakes
+// this header and compares the offset of each base member with
+// `offsetof(BaseUniforms, ...)`.
 
 #ifndef PHOSPHOR_ANIMATION_UNIFORMS_GLSL
 #define PHOSPHOR_ANIMATION_UNIFORMS_GLSL
@@ -164,14 +165,23 @@ uniform float iTimeHi;
 // here for an asymmetric pack that cannot auto-mirror. See UBO branch below
 // for the full contract.
 uniform int iIsReversed;
-// Per-leg random seed in [0, 1). The host draws a fresh value when a leg
-// starts and holds it for the whole leg. A pack that wants a new random
-// pattern on every play, and a stable one within a play, offsets its hash
-// input by this value. Scale the value before you add it, for example
-// `hash12(cell + iLegSeed * 1000.0)`. A hash gives a new pattern for almost
-// any offset, but a smooth noise such as simplex2D moves less than one cell
-// for an offset below 1, so its pattern changes only a little.
-// See the UBO branch below for the full contract.
+// iLegSeed: a per-leg random seed in [0, 1). This note is the full contract
+// for both branches.
+//   - The host draws a new value when a leg starts its progress from the
+//     beginning, a superseding leg included. A leg that continues the visible
+//     motion of the leg before it keeps that leg's value: a retarget to a new
+//     end point, or a leg that resumes the progress of the leg it replaces.
+//     The value stays the same for the whole leg.
+//   - A pack that wants a new random pattern on each play, and a stable one
+//     during the play, offsets its hash input by this value.
+//   - Scale the value before you add it, for example
+//     `hash12(cell + iLegSeed * 1000.0)`. Use a hash without sin, such as
+//     hash12 or hash22 from noise.glsl. A hash that calls sin gets a large
+//     argument from the offset, and sin loses precision there on some GPUs.
+//   - A hash gives a new pattern for almost any offset. A smooth noise such
+//     as simplex2D moves by less than one cell for an offset below 1, so its
+//     pattern changes only a little.
+//   - A host that does not set the value gives 0.
 uniform float iLegSeed;
 // .xy = surface origin in logical-screen pixels; .zw = (screenW, screenH).
 // Vertex / fragment shaders that need to know where the surface sits on
@@ -388,16 +398,11 @@ layout(std140, binding = 0) uniform AnimationUniforms {
                                  //              close difference (e.g. matrix's rain
                                  //              direction + windowAlpha reveal).
     float iLegSeed;              // offset 664, a per-leg random seed in [0, 1).
-                                 //              The host draws a fresh value
-                                 //              when a leg starts (SurfaceAnimator
-                                 //              on the daemon, the window, desktop
-                                 //              and scroll passes on the kwin path)
-                                 //              and holds it for the whole leg.
-                                 //              Offset a noise input by a
-                                 //              scaled value for a new
-                                 //              pattern on each play, for
-                                 //              example
-                                 //              hash12(cell + iLegSeed * 1000.0).
+                                 //              See the iLegSeed note in the
+                                 //              compositor branch above for
+                                 //              when the host draws it and
+                                 //              how a pack offsets a hash
+                                 //              input by it.
     // Implicit 4-byte std140 pad here. `vec4 iSurfaceScreenPos` below
     // has 16-byte alignment, so std140 forces the next field to offset
     // 672. The C struct mirrors this with `_pad_after_iLegSeed`, the

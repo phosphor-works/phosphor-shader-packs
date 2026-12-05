@@ -15,8 +15,9 @@
 // is a 4-octave fBm wrapper using the canonical rotation matrix
 // mat2(1.6, 1.2, -1.2, 1.6) per octave.
 //
-// `hash22` is a 2-component hash using the Inigo Quilez "fract(sin(...))"
-// pattern; deterministic per input vec2, output in [0, 1).
+// `hash22` is a 2-component hash with the sine-free `fract(p3 * k)` chain
+// (Dave Hoskins' hash without sine). It is deterministic per input vec2, and
+// its output is in [0, 1).
 //
 // `surfaceSeed()` returns a pseudo-random scalar in [0, 1) derived from
 // `iSurfaceScreenPos.xy`. It substitutes for niri's `niri_random_seed`
@@ -33,9 +34,8 @@
 //
 // Requires `iSurfaceScreenPos` to be in scope, which means the caller
 // must include `<animation_uniforms.glsl>` BEFORE `<noise.glsl>`.
-// Both runtimes (daemon RHI and kwin-effect via KWin::GLShader) compile
-// shader sources at `#version 450 core`, where all floats are 32-bit
-// IEEE-754 by default — no precision-coupling concerns to track.
+// Every dialect gives 32-bit floats. The GLES dialect declares
+// `precision highp float` in both stages.
 
 #ifndef PHOSPHOR_NOISE_GLSL
 #define PHOSPHOR_NOISE_GLSL
