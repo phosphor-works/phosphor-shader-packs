@@ -16,22 +16,6 @@
             "max": 3.0
         },
         {
-            "id": "uSeedX",
-            "name": "Seed X",
-            "type": "float",
-            "default": 0.5,
-            "min": 0.0,
-            "max": 1.0
-        },
-        {
-            "id": "uSeedY",
-            "name": "Seed Y",
-            "type": "float",
-            "default": 0.5,
-            "min": 0.0,
-            "max": 1.0
-        },
-        {
             "id": "uColor1",
             "name": "Wisp Color 1",
             "type": "color",
