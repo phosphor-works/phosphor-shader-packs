@@ -105,7 +105,7 @@ vec4 pTransition(vec2 uv, float t) {
     // the raw sum on 0.5 leaves a small permanent negative bias in the
     // wobble, and the two packs should not disagree about a documented
     // concern.
-    float n = fbm(pos * grain * 4.0 / max(maxR, 1.0e-4) * 0.5 + 7.3, 4, 2.0) / 0.9375;
+    float n = fbm(pos * grain * 4.0 / max(maxR, 1.0e-4) * 0.5 + 7.3 + legSeedOffset(), 4, 2.0) / 0.9375;
     float tendril = 0.0;
     if (arms >= 0.5) {
         float ang = atan(pos.y, pos.x);

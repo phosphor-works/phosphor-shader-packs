@@ -14,7 +14,7 @@
 // customColors pool, which the desktop-transition pass now binds at parity with
 // the per-window and surface shader contracts (see DesktopTransitionManager).
 #include <desktop_transition.glsl>
-// classicHash + hexDist + hexLocal (from noise.glsl) and crossFade (from
+// hash12 + hexDist + hexLocal (from noise.glsl) and crossFade (from
 // desktop_transition.glsl) replace this pack's pz_hash, pz_hexDist,
 // pz_hexLocal, and pz_cross copies. The hex helpers are the same grid as
 // aretha-materialize.
@@ -33,7 +33,7 @@ vec4 pTransition(vec2 uv, float t) {
     // neighbour onto one id, so adjacent pairs would pop and stutter in
     // lockstep; the raw center is unique per hex.
     vec2  cellId   = scaled - hex;
-    float cellRand = classicHash(cellId);
+    float cellRand = hash12(cellId + iLegSeed * 1000.0);
 
     // Per-cell flip threshold: a diagonal data sweep blended with per-cell
     // random ordering. scatter=0 → clean diagonal wipe; 1 → fully scattered
@@ -57,14 +57,14 @@ vec4 pTransition(vec2 uv, float t) {
     // Per-cell stutter on the front: cells flicker between the two desktops as
     // they flip. Driven by iFrame (bound on the desktop pass at contract
     // parity) so the stutter is independent of the eased switch progress.
-    float flick = classicHash(cellId + floor(float(iFrame) * 0.25));
+    float flick = hash12(cellId + floor(float(iFrame) * 0.25) + iLegSeed * 1000.0);
     reveal = clamp(reveal + (flick - 0.5) * edge * glitchAmt * 0.6, 0.0, 1.0);
 
     // Chromatic-aberration split on the front, with per-cell horizontal jitter
     // so the tear is uneven across the sweep. Off the front the shift collapses
     // to zero, so the vast majority of fragments take a single crossfade tap.
     float split  = 0.012 * glitchAmt * edge;
-    float jitter = (classicHash(cellId * 2.0 + floor(float(iFrame) * 0.1)) - 0.5) * glitchAmt * edge * 0.04;
+    float jitter = (hash12(cellId * 2.0 + floor(float(iFrame) * 0.1) + iLegSeed * 1000.0) - 0.5) * glitchAmt * edge * 0.04;
     vec3  col;
     if (abs(split) + abs(jitter) < 1.0e-5) {
         col = crossFade(uv, reveal).rgb;

@@ -29,8 +29,9 @@ vec4 pTransition(vec2 uv, float t) {
     // popup vs. maximized windows. The multiplier is 1.0 when the surface
     // fills the screen.
     vec2 screenScale = max(iAnchorSize, vec2(1.0)) / max(iSurfaceScreenPos.zw, vec2(1.0));
-    float blob = fbm(uv * p_blobScale * screenScale, 5, 2.1);
-    float fingers = fbm(uv * p_fingerScale * screenScale, 5, 2.1);
+    vec2 seedOff = legSeedOffset();
+    float blob = fbm(uv * p_blobScale * screenScale + seedOff, 5, 2.1);
+    float fingers = fbm(uv * p_fingerScale * screenScale + seedOff, 5, 2.1);
     float distortion = (blob - 0.5) * 0.5 + (fingers - 0.5) * 0.18;
     vec2 c = uv - vec2(0.5);
     float aspx = iAnchorSize.x / max(iAnchorSize.y, 0.0001);

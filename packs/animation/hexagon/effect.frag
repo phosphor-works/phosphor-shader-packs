@@ -68,7 +68,7 @@ vec4 pTransition(vec2 uv, float t)
 
     // Per-pixel noise jitter so tiles stagger their transitions.
     vec2 seed   = vec2(p_seedX, p_seedY);
-    float noise = simplex2D(uv + seed);
+    float noise = simplex2D(uv + seed + legSeedOffset());
     progress    = clamp(mix(noise - 1.0, noise + 1.0, progress), 0.0, 1.0);
 
     // Two-phase progress: glow in first half, tile shrink in second.

@@ -45,7 +45,7 @@
 
 // The harness supplies #version, <animation_uniforms.glsl>, the in/out and
 // main(). old_content.glsl carries uOldWindow / oldColor; noise.glsl carries
-// fbm / niriHash / boundaryMask; anchor_remap.glsl folds expanded-rect uv
+// fbm / niriHash / hash12 / boundaryMask; anchor_remap.glsl folds expanded-rect uv
 // into card space for the frame mask.
 #include <old_content.glsl>
 #include <noise.glsl>
@@ -106,7 +106,7 @@ vec4 pTransition(vec2 uv, float t)
     // ruled wipe. threshold stays in ~[0, 1]. ──
     float soft = clamp(p_softness, 0.05, 0.4);
     float grain = clamp(p_grain, 0.2, 3.0);
-    float n = fbm(uv * vec2(aspect, 1.0) * grain * 4.0 + 3.1, 4, 2.0);
+    float n = fbm(uv * vec2(aspect, 1.0) * grain * 4.0 + 3.1 + legSeedOffset(), 4, 2.0);
     float threshold = (1.0 - uv.y) * 0.45 + n * 0.55;
 
     // Progress padded by the softness, the tab-dissolve / phosphor-condense
@@ -189,7 +189,7 @@ vec4 pTransition(vec2 uv, float t)
         float colW = 1.0 / density;
         float colIdx = floor(uv.x / colW);
         float cx = (colIdx + 0.5) * colW;
-        float seed = niriHash(vec2(colIdx * 7.13 + 0.37, 1.7));
+        float seed = hash12(vec2(colIdx * 7.13 + 0.37, 1.7) + iLegSeed * 1000.0);
 
         // Rising: altitude increases with p, unlike phosphor-condense's
         // descending head. There the dust feeds a surface that is condensing

@@ -140,7 +140,7 @@ vec3 applyGate(vec3 col, float lum, vec3 sil, float cov, float q, float m, float
         float bandPos = uvAcross * rows;
         float band = floor(bandPos);
         float within = bandPos - band;
-        float seed = niriHash(vec2(band * 7.13 + 0.37, 1.7));
+        float seed = hash12(vec2(band * 7.13 + 0.37, 1.7) + iLegSeed * 1000.0);
         float ph = fract(seed * 7.0 + timeSec * (0.5 + 0.7 * seed));
         float eq = ph * 1.1; // the comet's own field position, edge → inward
         float dq = qm - eq;
@@ -150,7 +150,7 @@ vec3 applyGate(vec3 col, float lum, vec3 sil, float cov, float q, float m, float
         // whose centre sat near an edge stayed bright right up to it and then
         // dropped to the neighbouring band's unrelated value, drawing a visible
         // seam along every band boundary.
-        float cy = 0.35 + 0.30 * niriHash(vec2(band, 9.1));
+        float cy = 0.35 + 0.30 * hash12(vec2(band, 9.1) + iLegSeed * 1000.0);
         float dy = within - cy;
         float lat = exp(-dy * dy * 10.0) * (1.0 - smoothstep(0.30, 0.5, abs(within - 0.5)));
         float head = exp(-dq * dq * 90.0) * lat;
@@ -273,10 +273,11 @@ vec4 pTransition(vec2 uv, float t) { // t = iTime SECONDS, monotonic
     // octaves sum to 0.875, not 1, so normalise before centring or the
     // meander sits biased toward one side. The seed runs ACROSS the gate, so
     // it follows perp rather than y. RAW uv here, deliberately, not the
-    // work-area su: the horizontal case then keeps the exact noise seed the
-    // meander was tuned with.
+    // work-area su: the horizontal case then keeps the noise scale the
+    // meander was tuned with. legSeedOffset() moves the noise by a new
+    // offset on each leg, so each scroll leg wavers its own way.
     float across = dot(uv, perp);
-    float m = (fbm(vec2(across * 3.0 * max(p_grain, 0.2), 0.7 + t * 0.15), 3, 2.0) / 0.875 - 0.5) * 0.35
+    float m = (fbm(vec2(across * 3.0 * max(p_grain, 0.2), 0.7 + t * 0.15) + legSeedOffset(), 3, 2.0) / 0.875 - 0.5) * 0.35
         * clamp(p_meander, 0.0, 1.0);
 
     // Low edge, then high edge, unrolled.

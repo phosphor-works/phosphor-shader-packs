@@ -82,17 +82,13 @@ const float SHARD_LAYERS = 5.0;
 const float kShardTilesAcrossAnchor = 2.0;
 
 vec4 pTransition(vec2 uv, float t) {
-  // Per-window pseudo-random seed offset for the shard atlas sampling.
-  // BMW pulls a fresh `Math.random()` pair per leg; PlasmaZones has no
-  // per-leg random uniform, so we derive a deterministic offset from
-  // the surface's screen position instead. Add irrational constants to
-  // `iSurfaceScreenPos.xy` before hashing — for integer screen
-  // positions (common: titlebar-aligned windows on integer DPR
-  // displays) the raw `hash22` chain collapses to `(0, 0)` because
-  // `fract(int * const)` is zero, and the atlas sampling then loses
-  // its per-instance offset (all windows at integer positions get
-  // identical shard patterns).
-  vec2 surfaceHash = hash22(iSurfaceScreenPos.xy + vec2(11.31, 17.71));
+  // Pseudo-random offset for the shard atlas sampling. BMW pulls a fresh
+  // `Math.random()` pair per leg. Here the hash takes iLegSeed, which is
+  // new on each leg, and the surface's screen position, so two windows
+  // that break at the same time also differ. The constants keep the
+  // input away from (0, 0), where the `hash22` chain gives (0, 0) and the
+  // atlas sampling loses its offset.
+  vec2 surfaceHash = hash22(iSurfaceScreenPos.xy + vec2(11.31, 17.71) + iLegSeed * 1000.0);
 
   // Defence-in-depth on the divisor: metadata declares min 0.2, but a
   // host that bypasses validation could push p_uShardScale to zero and

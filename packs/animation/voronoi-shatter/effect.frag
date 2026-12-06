@@ -14,6 +14,9 @@
 // Geometry and texture coordinates coincide here, so
 // `texture(uTexture0, uv)` samples directly.
 
+// legSeedOffset() comes from noise.glsl.
+#include <noise.glsl>
+
 vec2 vs_hash2(vec2 p) {
     return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
                            dot(p, vec2(269.5, 183.3)))) * 43758.5453);
@@ -32,18 +35,21 @@ vec4 pTransition(vec2 uv, float t) {
                                    / max(iSurfaceScreenPos.zw, vec2(1.0));
     vec2 q = uv * scale;
     vec2 g = floor(q);
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
     vec2 f = fract(q);
     float min_d = 100.0;
     vec2 cell = g;
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             vec2 nb = vec2(float(x), float(y));
-            vec2 r = nb + vs_hash2(g + nb) - f;
+            vec2 r = nb + vs_hash2(g + nb + seedOff) - f;
             float d = dot(r, r);
             if (d < min_d) { min_d = d; cell = g + nb; }
         }
     }
-    float seed = vs_hash2(cell).x;
+    float seed = vs_hash2(cell + seedOff).x;
     // A two-smoothstep layering would set
     // shard_p = smoothstep(seed*0.5, seed*0.5 + spread, p), then
     // reveal = smoothstep(0, softness, shard_p). The outer one saturates

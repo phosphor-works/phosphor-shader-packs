@@ -99,12 +99,15 @@ vec2 effectMask(float hideTime, float fadeWidth, float edgeFadeWidth) {
 vec4 pTransition(vec2 uv, float t) {
   // Get a noise value which moves vertically in time.
   vec2 fireUv = iTexCoord.st * uSize / vec2(400, 600) / p_uScale;
+  // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+  // draws its own flames.
+  vec2 seedOff = legSeedOffset();
   fireUv.y += (float(iFrame) / 60.0) * p_uMovementSpeed;
 
   float noise =
     (int(p_u3DNoise) != 0)
-      ? simplex3DFractal(vec3(fireUv * 4.0, (float(iFrame) / 60.0) * p_uMovementSpeed * 1.5))
-      : simplex2DFractal(fireUv * 4.0);
+      ? simplex3DFractal(vec3(fireUv * 4.0 + seedOff, (float(iFrame) / 60.0) * p_uMovementSpeed * 1.5))
+      : simplex2DFractal(fireUv * 4.0 + seedOff);
 
   // Modulate noise by effect mask.
   vec2 effectMask = effectMask(HIDE_TIME, FADE_WIDTH, EDGE_FADE);
@@ -114,7 +117,7 @@ vec4 pTransition(vec2 uv, float t) {
   vec4 fire = vec4(0.0);
 
   if (int(p_uRandomColor) != 0) {
-    vec3 baseColor0 = offsetHue(vec3(1.0, 0.0, 0.0), hash11(p_uSeed));
+    vec3 baseColor0 = offsetHue(vec3(1.0, 0.0, 0.0), hash11(p_uSeed + iLegSeed * 1000.0));
     vec3 baseColor1 = offsetHue(baseColor0, 0.1);
     vec3 baseColor2 = offsetHue(baseColor1, 0.1);
 

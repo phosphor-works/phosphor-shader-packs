@@ -13,6 +13,9 @@
 // samples directly. The `sf_rnd`, `sf_static`, and `sf_intensity` helpers
 // sit at file scope.
 
+// legSeedOffset() comes from noise.glsl.
+#include <noise.glsl>
+
 float sf_rnd(vec2 st) {
     return fract(sin(dot(st.xy, vec2(10.5302340293, 70.23492931))) * 12345.5453123);
 }
@@ -41,13 +44,16 @@ vec4 pTransition(vec2 uv, float t) {
     vec2 cellsAcross = vec2(p_pixelGrid) * max(iAnchorSize, vec2(1.0))
                                        / max(iSurfaceScreenPos.zw, vec2(1.0));
     vec2 uvStatic = floor(uv * cellsAcross) / cellsAcross;
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
     // Gate the procedural static by the captured card alpha so it cannot
     // paint the rounded-corner / transparent margin opaque. Without this
     // the sf_static() opacity-1 vec4 wins through the mix() below and
     // emits opaque RGB outside the visible card silhouette.
-    vec4 staticColor = sf_static(uvStatic, p, p_staticBrightness) * win.a;
+    vec4 staticColor = sf_static(uvStatic + seedOff, p, p_staticBrightness) * win.a;
     float staticThresh = sf_intensity(p);
-    float staticMix = step(sf_rnd(uvStatic), staticThresh);
+    float staticMix = step(sf_rnd(uvStatic + seedOff), staticThresh);
 
     float reveal = step(0.5, p);
     vec4 base = win * reveal;

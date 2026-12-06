@@ -30,6 +30,9 @@ vec4 getFireColor(float val) {
 }
 
 vec4 pTransition(vec2 uv, float t) {
+  // BMW draws a new seed for each leg. The configured seed moves by a new
+  // offset on each leg (iLegSeed), so each play burns its own pattern.
+  vec2 seed = vec2(p_uSeedX, p_uSeedY) + legSeedOffset();
 
   // The burning fire edge is composed of multiple regions. The width of all regions is
   // defined below. If a window is closed and the burning direction happens to be from top
@@ -88,7 +91,7 @@ vec4 pTransition(vec2 uv, float t) {
   // `uProgress * uDuration` term is BMW's elapsed-leg-seconds idiom,
   // substituted with `(float(iFrame) / 60.0)` per bmw_compat.glsl.
   float smokeNoise =
-    simplex2DFractal(noiseUv * 0.01 + vec2(p_uSeedX, p_uSeedY) + (float(iFrame) / 60.0) * vec2(0.0, 0.3));
+    simplex2DFractal(noiseUv * 0.01 + seed + (float(iFrame) / 60.0) * vec2(0.0, 0.3));
 
   float gradient =
     mix(circle, smokeNoise, 200.0 * p_uTurbulence * p_uScale / max(uSize.x, uSize.y));
@@ -141,7 +144,7 @@ vec4 pTransition(vec2 uv, float t) {
     // we substitute it with 1.0 — a typical BMW leg duration in seconds —
     // so the ember sampling offset stays at its BMW magnitude.
     float emberNoise = simplex2DFractal(
-      noiseUv * 0.05 + vec2(p_uSeedX, p_uSeedY) - smokeNoise * vec2(0.0, 0.3 * smokeMask * 1.0));
+      noiseUv * 0.05 + seed - smokeNoise * vec2(0.0, 0.3 * smokeMask * 1.0));
     float embers = clamp(pow(emberNoise + 0.3, 100.0), 0.0, 2.0) * smoke;
     oColor += getFireColor(embers);
   }
@@ -159,7 +162,7 @@ vec4 pTransition(vec2 uv, float t) {
     // First `uDuration` is a free scalar → 1.0; the `uProgress *
     // uDuration` term → `(float(iFrame) / 60.0)`.
     float flameNoise =
-      simplex2DFractal(noiseUv * 0.02 + vec2(p_uSeedX, p_uSeedY) + smokeNoise * vec2(0.0, 1.0) +
+      simplex2DFractal(noiseUv * 0.02 + seed + smokeNoise * vec2(0.0, 1.0) +
                        vec2(0.0, (float(iFrame) / 60.0)));
 
     if (flameRange.x < gradient && gradient < flameRange.y) {

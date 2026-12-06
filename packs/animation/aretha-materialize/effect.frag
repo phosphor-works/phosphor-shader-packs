@@ -47,7 +47,7 @@ vec4 pTransition(vec2 uv, float t)
     // neighbour onto one id, so adjacent pairs would pop and stutter in
     // lockstep; the raw center is unique per hex.
     vec2 cellId   = scaled - hex;
-    float cellRand = niriHash(cellId);
+    float cellRand = hash12(cellId + iLegSeed * 1000.0);
 
     // ── Per-cell reveal threshold: diagonal data sweep blended with random
     // per-cell ordering. scatter=0 → clean diagonal wipe; 1 → fully
@@ -73,7 +73,7 @@ vec4 pTransition(vec2 uv, float t)
     // so the stutter runs ~2.4x faster at 144 Hz than at 60 Hz. Keying it to
     // iTime instead would make the stutter replay in reverse on the close leg,
     // which reads worse than the rate variance.
-    float flick        = niriHash(cellId + floor(float(iFrame) * 0.25));
+    float flick        = hash12(cellId + floor(float(iFrame) * 0.25) + iLegSeed * 1000.0);
     float frontFlicker = mix(1.0, 0.35 + 0.65 * flick, edge);
 
     // ── Chromatic-aberration glitch on the front (same un-premultiply /
@@ -81,7 +81,7 @@ vec4 pTransition(vec2 uv, float t)
     float glitchAmt = clamp(p_glitch, 0.0, 1.0) * edge;
     float split     = p_rgbSplit * glitchAmt;
     // Per-cell horizontal jitter so the split tears unevenly across the front.
-    float jitter = (niriHash(cellId * 2.0 + floor(float(iFrame) * 0.1)) - 0.5)
+    float jitter = (hash12(cellId * 2.0 + floor(float(iFrame) * 0.1) + iLegSeed * 1000.0) - 0.5)
                    * glitchAmt * 0.08;
 
     float a;

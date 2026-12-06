@@ -74,7 +74,7 @@ vec4 pTransition(vec2 uv, float t)
     // is a chunky speckled pattern rather than a smooth ring. A cell
     // becomes transparent when dissolve > random_for_this_cell, with
     // a soft falloff over `1/10` of the dissolve range.
-    float random = simplex2DFractal(cellUV * iResolution / 20.0) * 1.5 - 0.25;
+    float random = simplex2DFractal(cellUV * iResolution / 20.0 + legSeedOffset()) * 1.5 - 0.25;
     if (dissolve > random) {
         sampled *= max(0.0, 1.0 - (dissolve - random) * 10.0);
     }

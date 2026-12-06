@@ -26,9 +26,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
   `share/phosphor-works/shaders/animations`, `shaders/overlays`, `shaders/pointer` and `curves`, as before.
 - A `PhosphorShaderPacks` CMake package, installed with the packs. An application that uses the packaged packs
   finds it with `find_package(PhosphorShaderPacks)`, which sets the folder of each installed family.
+- `noise.glsl` of the animation family gives `legSeedOffset()`, an offset in [0, 16) on each axis that is new on each
+  leg. A pack adds it to the input of a smooth noise, or of a hash of a continuous input, to draw a new pattern on
+  each leg.
 
 ### Changed
 
+- 39 animation packs offset their random pattern by `iLegSeed`, so each leg draws its own pattern: aretha-materialize,
+  aura-glow, broken-glass, circle, crosshatch, desktop-aretha, desktop-dissolve, desktop-phosphor, dissolve, doom,
+  energize-a, energize-b, fire, glitch, heat-melt, hexagon, incinerate, ink-splash, matrix, perlin, phosphor-condense,
+  phosphor-gate, phosphor-ignite, phosphor-iris, phosphor-peek, phosphor-siphon, phosphor-stream, phosphor-transfer,
+  pixel-wipe, randomsquares, ripple, smoke, snap, soft-warp-fade, static-fade, tab-dissolve, tv-glitch,
+  voronoi-shatter and wisps. Before, a window that played a pack twice at one place showed the same pattern twice.
+  Each pack offsets its hash or noise input by `iLegSeed`, through `hash12` or `legSeedOffset()`. The density, speed
+  and timing of each pack do not change. With Random Color on, aura-glow and fire now give a new hue on each leg.
+- The Seed parameters of aura-glow, fire, hexagon, incinerate and wisps now only move a pattern that is new on each
+  leg, so a change of their value no longer changes what you see.
+- `surfaceSeed()` in `noise.glsl` hashes the screen origin with `iLegSeed`, so it is new on each leg.
 - The repository is phosphor-shader-packs. The surface packs moved from `packs/` to `packs/surface/`.
 - `cmake/PhosphorSurfacePacks.cmake` is `cmake/PhosphorShaderPacks.cmake`, and `phosphor_install_surface_packs()` is
   `phosphor_install_shader_packs([FAMILY...])`. `PHOSPHOR_SURFACE_PACKS_DIR` names `packs/surface/`.

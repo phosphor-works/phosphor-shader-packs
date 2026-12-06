@@ -83,7 +83,9 @@ float getText(vec2 fragCoord) {
     vec2 uv          = mod(pixelCoords, ls) / ls;
     vec2 block       = pixelCoords / ls - uv;
 
-    uv += floor(hash22(floor(hash22(block) * vec2(12.9898, 78.233)
+    // The block key moves by a new offset on each leg (iLegSeed), so each
+    // play starts its own letter sequence.
+    uv += floor(hash22(floor(hash22(block + legSeedOffset()) * vec2(12.9898, 78.233)
                               + LETTER_FLICKER_SPEED * float(iFrame) * (1.0 / ASSUMED_FPS)
                               + 42.254))
                 * LETTER_TILES);
@@ -113,20 +115,22 @@ vec2 getRain(vec2 fragCoord, float legT, bool windowFadingIn) {
     vec2 res = resolutionSafe();
     float column = fragCoord.x * res.x;
     column -= mod(column, ls);
+    // The hash key of the column moves by a new offset on each leg
+    // (iLegSeed), so each play gets its own delays, speeds and lengths.
+    float columnKey = column + legSeedOffset().x;
 
     // Clamp randomness as defence in depth — metadata declares [0,1]
     // but a host that bypasses validation could push it out of range
     // and turn the per-column delay/speed jitter into NaN territory.
     float r = clamp(p_randomness, 0.0, 1.0);
 
-    // Offset `sin(column)` so the leftmost column (column == 0) gets
-    // a non-trivial phase. Without the offset, `sin(0) == 0` makes
-    // every window's leftmost column always lead the cascade with
-    // zero delay, breaking the per-column staggered look. `cos(column)`
+    // Offset `sin(columnKey)` so a key of 0 gets a non-trivial phase.
+    // Without the offset, `sin(0) == 0` makes that column always lead the
+    // cascade with zero delay, breaking the per-column staggered look. `cos(columnKey)`
     // doesn't need the same fix because `cos(0) == 1` already produces
     // a non-zero seed.
-    float delay = fract(sin(column + 17.0) * 78.233) * r;
-    float speed = fract(cos(column) * 12.989) * (r * 0.3) + 1.5;
+    float delay = fract(sin(columnKey + 17.0) * 78.233) * r;
+    float speed = fract(cos(columnKey) * 12.989) * (r * 0.3) + 1.5;
 
     // BMW's `uProgress` matches our `legT` exactly: 0 at start,
     // 1 at end, in BOTH directions.
@@ -142,7 +146,7 @@ vec2 getRain(vec2 fragCoord, float legT, bool windowFadingIn) {
     rainAlpha *= edgeMask(EDGE_FADE);
 
     float shorten =
-        fract(sin(column + 42.0) * 33.423) * (r * p_overshoot * 0.25);
+        fract(sin(columnKey + 42.0) * 33.423) * (r * p_overshoot * 0.25);
     if (shorten > 0.0) {
         rainAlpha *= smoothstep(0.0, 1.0, clamp(fragCoord.y / shorten, 0.0, 1.0));
         rainAlpha *= smoothstep(0.0, 1.0, clamp((1.0 - fragCoord.y) / shorten, 0.0, 1.0));

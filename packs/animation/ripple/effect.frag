@@ -13,8 +13,9 @@
 // matching body by leg direction (`windowFadingIn`).
 //
 // Geometry and texture coordinates coincide here, so
-// `texture(uTexture0, uv)` samples directly, and per-instance variation
-// comes from `surfaceSeed()` in `<noise.glsl>`.
+// `texture(uTexture0, uv)` samples directly, and the variation between
+// legs comes from `surfaceSeed()` in `<noise.glsl>`, which is new on each
+// leg.
 
 // The harness supplies #version, <animation_uniforms.glsl>, the in/out,
 // and main(). noise.glsl is pack-specific, so it stays here.
