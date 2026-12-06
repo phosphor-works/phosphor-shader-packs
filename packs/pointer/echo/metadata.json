@@ -23,7 +23,7 @@
         { "id": "glow", "name": "Glow", "type": "float", "default": 0.8, "min": 0.0, "max": 3.0,
           "description": "Soft light around each echo, 0 to leave only the cursor shape" },
         { "id": "activationSpeed", "name": "Activation speed", "type": "float", "default": 0.0, "min": 0.0, "max": 2000.0,
-          "description": "Pointer speed below which no echoes are drawn (px per second), 0 to always draw" },
+          "description": "Pointer speed that a stroke must reach before echoes are drawn (px per second), 0 to always draw" },
         { "id": "smoothing", "name": "Smoothing", "type": "float", "default": 0.25, "min": 0.0, "max": 1.0,
           "description": "How much the path is smoothed before the echoes are placed on it" },
         { "id": "clickFlare", "name": "Click flare", "type": "float", "default": 1.0, "min": 0.0, "max": 2.0,

@@ -78,18 +78,18 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    // One gate for the whole run, from the filtered speed: the raw per-sample
-    // figure is one event pair and reads 0 whenever two events share a
-    // millisecond, which gated per echo would blink them individually.
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     float reach = pointerReach();
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
+    // The live run and the activation gate. The gate stays open while the
+    // trail has a sample laid down above the activation speed. A stroke that
+    // slows down before it stops then ages out and does not go out in one frame.
+    int live = pointerLiveCount(count, lifetime);
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
+        return vec4(0.0);
+    }
 
     // The sprite footprint, in device px, and where it sits relative to the
     // pointer. uCursorRect has the hotspot already applied, so the offset
@@ -148,7 +148,6 @@ vec4 pPointer(vec2 uv) {
 
     // Only the LIVE run is walked: the samples behind it are outside the
     // damage rect, and the smoothing kernel clamps into this window.
-    int live = pointerLiveCount(count, lifetime);
     if (live < 2) {
         return vec4(0.0);
     }

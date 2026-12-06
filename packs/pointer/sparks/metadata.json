@@ -72,7 +72,7 @@
             "default": 0.0,
             "min": 0.0,
             "max": 2000.0,
-            "description": "Pointer speed below which no sparks are shed (px per second), 0 to always shed them"
+            "description": "Pointer speed that a stroke must reach before sparks are shed (px per second), 0 to always shed them"
         },
         {
             "id": "smoothing",

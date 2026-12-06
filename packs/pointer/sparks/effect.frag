@@ -25,8 +25,8 @@
 // outside the speed gate, so a click still answers when the pointer is
 // sitting still.
 //
-// `activationSpeed` gates the whole pack once through the shared
-// pointerActivationGate(), and `smoothing` goes through pointerSmoothedAt(),
+// `activationSpeed` gates the path sparks once through the shared
+// pointerHeldActivationGate(), and `smoothing` goes through pointerSmoothedAt(),
 // the same two the other trail packs use, so every pack in a chain gates on
 // the same filtered figure and smooths identically. The
 // per-sample speed still decides how MANY sparks a sample sheds, since that
@@ -80,12 +80,6 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    // One gate for the path sparks, from the filtered speed: the raw
-    // per-sample figure reads 0 whenever two events share a millisecond,
-    // which gated per sample would blink patches of sparks. The click burst
-    // below sits outside it.
-    float gate = pointerActivationGate(p_activationSpeed);
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
@@ -123,6 +117,15 @@ vec4 pPointer(vec2 uv) {
     // point toward them. The live count is the window pointerSmoothedAt
     // clamps its neighbours into.
     int live = pointerLiveCount(count, lifetime);
+
+    // One gate for the path sparks, from the filtered speed: the raw
+    // per-sample figure reads 0 whenever two events share a millisecond,
+    // which gated per sample would blink patches of sparks. The click burst
+    // below sits outside it. The gate stays open while the run has a sample
+    // laid down above the activation speed. The sparks of a stroke that slows
+    // down before it stops then dim out as the fast samples age, and do not
+    // go out in one frame.
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
 
     vec3 rgb = vec3(0.0);
     float alpha = 0.0;

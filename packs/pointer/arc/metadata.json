@@ -72,7 +72,7 @@
             "default": 0.0,
             "min": 0.0,
             "max": 2000.0,
-            "description": "Pointer speed below which no arcs are drawn (px per second), 0 to always draw them"
+            "description": "Pointer speed that a stroke must reach before arcs are drawn (px per second), 0 to always draw them"
         },
         {
             "id": "color",
