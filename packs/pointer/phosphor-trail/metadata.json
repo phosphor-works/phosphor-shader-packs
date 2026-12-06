@@ -63,7 +63,7 @@
             "default": 0.0,
             "min": 0.0,
             "max": 2000.0,
-            "description": "Pointer speed below which the stroke is not drawn (px per second), 0 to always draw"
+            "description": "Pointer speed that a stroke must reach before it is drawn (px per second), 0 to always draw"
         },
         {
             "id": "smoothing",

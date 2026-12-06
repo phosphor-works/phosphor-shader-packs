@@ -61,8 +61,11 @@ vec4 pPointer(vec2 uv) {
 
     // One gate for the whole comet, from the filtered speed: the raw per-event
     // velocity reads 0 whenever two events share a millisecond, which would
-    // blink the head and the newest tail segment on and off.
-    float gate = pointerActivationGate(p_activationSpeed);
+    // blink the head and the newest tail segment on and off. The gate stays
+    // open while the tail has a sample laid down above the activation speed.
+    // A stroke that slows down before it stops then ages out and does not go
+    // out in one frame.
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, tailSeconds);
 
     // Head: a soft dot on the newest sample that dims as the pointer idles,
     // and is fully out by the end of the live window. It sits on the smoothed

@@ -28,7 +28,7 @@
         { "id": "colorCycle", "name": "Colour cycle", "type": "float", "default": 12.0, "min": 0.0, "max": 60.0,
           "description": "Seconds the colour takes to travel once through the whole spectrum, 0 to hold one colour" },
         { "id": "activationSpeed", "name": "Activation speed", "type": "float", "default": 0.0, "min": 0.0, "max": 2000.0,
-          "description": "Pointer speed below which the stroke is not drawn (px per second), 0 to always draw" },
+          "description": "Pointer speed that a stroke must reach before it is drawn (px per second), 0 to always draw" },
         { "id": "smoothing", "name": "Smoothing", "type": "float", "default": 0.35, "min": 0.0, "max": 1.0,
           "description": "How much the path is smoothed before it is drawn, 0 to follow it exactly" },
         { "id": "clickPacket", "name": "Click packet", "type": "float", "default": 1.0, "min": 0.0, "max": 2.0,

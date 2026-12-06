@@ -177,6 +177,16 @@ vec4 pPointer(vec2 uv) {
     float unresolvedFloor = 0.35 * smoothstep(15.0, 30.0, rate);
     float strike = unresolvedFloor + (1.0 - unresolvedFloor) * envelope;
 
+    // The gate stays open while the quiet window has a sample laid down above
+    // the activation speed. The arcs of a stroke that slows down before it
+    // stops then go out with the idle envelope and not in one frame. The run is
+    // walked only when the frame gate is not fully open and an arc can be lit.
+    int quietRun = -1;
+    if (gate < 1.0 && p_activationSpeed > 0.0 && live * strike * intensity > 0.0) {
+        quietRun = pointerLiveCount(count, kQuietSeconds);
+        gate = pointerHeldActivationGate(p_activationSpeed, quietRun, kQuietSeconds);
+    }
+
     float core = 1.1 * scale;
     float glow = 5.5 * scale;
     // The budget an arc's excursion is fitted to (see REACH in the header).
@@ -196,7 +206,10 @@ vec4 pPointer(vec2 uv) {
     // Behind the alpha test, as the loop this replaced was: arcAlpha is 0 on
     // every idle-faded, gated-shut or between-strikes frame, which is most of
     // them, and there is no earlier exit in this pack.
-    int last = arcAlpha > 0.0 ? max(pointerLiveCount(count, kQuietSeconds) - 1, 0) : 0;
+    int last = 0;
+    if (arcAlpha > 0.0) {
+        last = max((quietRun >= 0 ? quietRun : pointerLiveCount(count, kQuietSeconds)) - 1, 0);
+    }
     if (arcAlpha > 0.0 && last >= 1) {
         for (int j = 0; j < kMaxArcs; ++j) {
             if (float(j) >= budget) {

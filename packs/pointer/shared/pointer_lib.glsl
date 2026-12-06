@@ -510,11 +510,19 @@ const float kPointerSpeedFilterTau = 0.05;
 //
 // This gate stays open while the trail still holds a sample that the pointer
 // laid down above the activation speed. It runs an approximation of the host's
-// filter over the `live` samples, oldest to newest, from their ages and
-// speeds, and takes the highest gate. The contribution of each sample falls to
-// 0 over the second half of `window`, so the gate closes smoothly as the fast
-// samples age out. A pack passes its own live count and the window that it
-// counted them over.
+// filter over the samples, oldest to newest, from their ages and speeds, and
+// takes the highest gate of the `live` samples. The contribution of each
+// sample falls to 0 over the second half of `window`, so the gate closes
+// smoothly as the fast samples age out. A pack passes its own live count and
+// the window that it counted them over.
+//
+// The filter starts at the oldest sample of the whole ring, not of the live
+// run. The live run gets shorter as its samples age, and a filter that
+// started at its oldest sample would start again at each change. The filtered
+// speed of the young samples would then jump down, and the gate with it, in
+// one frame. Samples leave the ring only at its old end. When one leaves, the
+// filtered speed of a younger sample moves by at most exp(-dt / tau) of the
+// change, where dt is the time between the two samples.
 //
 // The filter skips a sample with a speed of 0, as the host does. Such a sample
 // is a slot that the host added while the pointer rested, or the first sample
@@ -531,12 +539,26 @@ float pointerHeldActivationGate(float activationSpeed, int live, float window) {
     if (activationSpeed <= 0.0 || gate >= 1.0 || live < 1 || window <= 0.0) {
         return gate;
     }
+    int count = pointerTrailCount();
     float threshold = activationSpeed * pointerScale();
+    // The filter mixes the speeds of the samples, so it never reads more than
+    // the fastest of them. When no sample is above the threshold, the held
+    // part is 0 and the walk with its exp() is skipped.
+    float fastest = 0.0;
+    for (int k = 0; k < kPointerTrailCapacity; ++k) {
+        if (k >= count) {
+            break;
+        }
+        fastest = max(fastest, pointerTrailAt(k).w);
+    }
+    if (fastest <= threshold) {
+        return gate;
+    }
     float filtered = 0.0;
     float olderAge = 0.0;
     bool seeded = false;
     for (int k = 0; k < kPointerTrailCapacity; ++k) {
-        int i = live - 1 - k;
+        int i = count - 1 - k;
         if (i < 0 || gate >= 1.0) {
             break;
         }
@@ -552,8 +574,10 @@ float pointerHeldActivationGate(float activationSpeed, int live, float window) {
             filtered = mix(filtered, s.w, 1.0 - exp(-dt / kPointerSpeedFilterTau));
         }
         olderAge = s.z;
-        float release = 1.0 - smoothstep(0.5 * window, window, s.z);
-        gate = max(gate, pointerSpeedGate(filtered, threshold) * release);
+        if (i < live) {
+            float release = 1.0 - smoothstep(0.5 * window, window, s.z);
+            gate = max(gate, pointerSpeedGate(filtered, threshold) * release);
+        }
     }
     return gate;
 }

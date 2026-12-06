@@ -59,14 +59,17 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
+    // The live run and the activation gate. The gate stays open while the
+    // trail has a sample laid down above the activation speed. A stroke that
+    // slows down before it stops then ages out and does not go out in one frame.
+    int live = pointerLiveCount(count, lifetime);
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
+        return vec4(0.0);
+    }
     float halfWidth = 0.5 * max(p_width, 0.5) * scale;
     float sigma = halfWidth * 2.2 + 1.5 * scale;
     float innerSigma = sigma * 0.5;
@@ -123,8 +126,6 @@ vec4 pPointer(vec2 uv) {
     float packet = 0.0;
     float bestCover = 0.0;
     float bestAge = 0.0;
-
-    int live = pointerLiveCount(count, lifetime);
     // Four-point window over the smoothed path. The span drawn this
     // iteration is c1..c2 and c0 / c3 set its tangents; the window shifts by
     // one per iteration, so each sample is smoothed once rather than four

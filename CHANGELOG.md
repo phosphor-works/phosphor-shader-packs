@@ -39,6 +39,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
   because the hand slows down below the activation speed before it stops. The new `pointerHeldActivationGate()` of
   the pointer library keeps the activation gate open while the trail still has a sample that the pointer laid down
   above the activation speed. ([PlasmaZones#1445](https://github.com/phosphor-works/PlasmaZones/issues/1445))
+- Arc, Charge, Comet, Echo, Filament, Phosphor Trail, Prism and Sparks use the same held gate. With an activation
+  speed above 0, their trail ages out after a slow stop. Before, it went out in one frame. The `activationSpeed`
+  description of each one says that a stroke must reach the speed before the pack draws.
+  ([PlasmaZones#1445](https://github.com/phosphor-works/PlasmaZones/issues/1445))
 
 ## [0.1.0] - 2026-11-26
 

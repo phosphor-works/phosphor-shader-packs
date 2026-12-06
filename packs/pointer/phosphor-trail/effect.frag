@@ -33,7 +33,7 @@
 // reach and reads as the stroke itself lighting up.
 //
 // `activationSpeed` gates the whole tube once through the shared
-// pointerActivationGate(), and `smoothing` goes through pointerSmoothedAt(),
+// pointerHeldActivationGate(), and `smoothing` goes through pointerSmoothedAt(),
 // so this pack and every other speed-gated pack gate on the same filtered
 // figure -- naming them here only rots as packs land -- and every path pack traces
 // the same curve. Both default to 0, which is the no-threshold, raw-path
@@ -51,20 +51,20 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    // One gate for the whole tube, from the filtered speed: the raw per-sample
-    // figure is one event pair and reads 0 whenever two events share a
-    // millisecond, which gated per segment would blink patches of the tube.
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     // Floored against an UNSET uniform reading 0 rather than against a user
     // value (the metadata min is 0.2, so no setting reaches the floor), and
     // capped at the window the host actually spaced the ring over.
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
+    // The live run and the activation gate. The gate stays open while the
+    // trail has a sample laid down above the activation speed. A stroke that
+    // slows down before it stops then ages out and does not go out in one frame.
+    int live = pointerLiveCount(count, lifetime);
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
+        return vec4(0.0);
+    }
     float halfWidth = 0.5 * max(p_width, 0.5) * scale;
     float sigma = halfWidth * 2.2 + 1.5 * scale;
     // The hot centre of the core. Narrow enough that the core's own edge stays
@@ -146,12 +146,10 @@ vec4 pPointer(vec2 uv) {
     float hueAge = 0.0;
     float bestCover = 0.0;
 
-    // Only the LIVE run of samples is drawn or smoothed over: at a lifetime
-    // equal to the metadata trailSeconds the samples behind it are outside
-    // the damage rect, and the smoothing kernel would otherwise blend a
-    // segment's far end toward one of them. The live count is the window
-    // pointerSmoothedAt clamps its neighbours into.
-    int live = pointerLiveCount(count, lifetime);
+    // Only the LIVE run of samples (see `live` above) is drawn or smoothed
+    // over. At a lifetime equal to the metadata trailSeconds the samples
+    // behind it are outside the damage rect, and the smoothing kernel would
+    // otherwise blend the far end of a segment toward one of them.
     // Four-point window over the smoothed path. The span drawn this
     // iteration is c1..c2 and c0 / c3 set its tangents; the window shifts by
     // one per iteration, so each sample is smoothed once rather than four

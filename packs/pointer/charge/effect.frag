@@ -115,11 +115,6 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
@@ -151,6 +146,13 @@ vec4 pPointer(vec2 uv) {
         sum += min(slot.w / chargeSpeed, 1.0);
     }
     if (live < 2) {
+        return vec4(0.0);
+    }
+    // The activation gate stays open while the run has a sample laid down
+    // above the activation speed. A stroke that slows down before it stops
+    // then ages out and does not go out in one frame.
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
         return vec4(0.0);
     }
     // Mean over the run, then scaled by how long the run has actually been

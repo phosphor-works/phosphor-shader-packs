@@ -58,17 +58,17 @@ vec4 pPointer(vec2 uv) {
         return vec4(0.0);
     }
 
-    // One gate for the whole tube, from the filtered speed: the raw per-sample
-    // figure is one event pair and reads 0 whenever two events share a
-    // millisecond, which gated per segment would blink patches of the tube.
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     vec2 px = pointerPixel(uv);
     float scale = pointerScale();
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
+    // The live run and the activation gate. The gate stays open while the
+    // trail has a sample laid down above the activation speed. A stroke that
+    // slows down before it stops then ages out and does not go out in one frame.
+    int live = pointerLiveCount(count, lifetime);
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
+        return vec4(0.0);
+    }
     float halfWidth = 0.5 * max(p_width, 0.5) * scale;
     float sigma = halfWidth * 1.6 + 1.5 * scale;
     float innerSigma = sigma * 0.5;
@@ -125,7 +125,6 @@ vec4 pPointer(vec2 uv) {
     // equal to the metadata trailSeconds the samples behind it are outside
     // the damage rect, and the smoothing kernel would otherwise blend a
     // segment's far end toward one of them.
-    int live = pointerLiveCount(count, lifetime);
     if (live < 2) {
         return vec4(0.0);
     }
