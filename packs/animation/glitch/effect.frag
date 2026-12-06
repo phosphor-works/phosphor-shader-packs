@@ -54,11 +54,11 @@ vec4 pTransition(vec2 uv, float t)
     // tick BACKWARDS through the same bucket sequence on hide and
     // produce a visible reverse-replay rather than a fresh jitter
     // pattern.
-    float blockNoise = niriHash(block + floor(float(iFrame) * 0.1));
+    float blockNoise = hash12(block + floor(float(iFrame) * 0.1) + iLegSeed * 1000.0);
 
     float displacement = 0.0;
     if (blockNoise > (1.0 - strength * 0.5)) {
-        displacement = (niriHash(block * 2.0) - 0.5) * strength * 0.2;
+        displacement = (hash12(block * 2.0 + iLegSeed * 1000.0) - 0.5) * strength * 0.2;
     }
 
     vec2 uvR = uv + vec2(displacement + p_rgbSplit * strength, 0.0);

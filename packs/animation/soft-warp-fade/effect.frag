@@ -26,9 +26,12 @@ vec4 pTransition(vec2 uv, float t) {
     // The multiplier is 1.0 when the surface fills the screen.
     vec2 perScreenScale = p_noiseScale * max(iAnchorSize, vec2(1.0))
                                      / max(iSurfaceScreenPos.zw, vec2(1.0));
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
     vec2 warp = vec2(
-        niriNoise(uv * perScreenScale + vec2(0.0, p * 0.5)),
-        niriNoise(uv * perScreenScale + vec2(p * 0.5, 0.0))
+        niriNoise(uv * perScreenScale + seedOff + vec2(0.0, p * 0.5)),
+        niriNoise(uv * perScreenScale + seedOff + vec2(p * 0.5, 0.0))
     ) - 0.5;
     vec2 warped = uv + warp * strength;
 

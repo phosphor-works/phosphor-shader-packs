@@ -12,7 +12,7 @@
 
 // The harness supplies #version, <animation_uniforms.glsl>, the in/out and
 // main(). old_content.glsl carries uOldWindow / oldColor / oldCrossFade;
-// noise.glsl carries classicHash.
+// noise.glsl carries hash12.
 #include <old_content.glsl>
 #include <noise.glsl>
 
@@ -25,7 +25,7 @@ vec4 pTransition(vec2 uv, float t) {
     // dead under the metadata slider (min 8) and guards only a hand-edited
     // config: at scale 0 every speckle shares one hash and the dissolve
     // collapses to a plain fade.
-    float n = classicHash(floor(uv * max(p_scale, 1.0)));
+    float n = hash12(floor(uv * max(p_scale, 1.0)) + iLegSeed * 1000.0);
     float soft = max(p_softness, 1.0e-3);
     // Padded like the wipe: without it, speckles whose threshold lands within
     // `soft` of either end show a partial blend at t = 0 and t = 1 and the swap

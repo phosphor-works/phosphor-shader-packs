@@ -7,7 +7,7 @@
 // across apparition, aura-glow, doom, energize-a, energize-b, hexagon,
 // matrix, pixel-wipe) collapse to one definition. Including this from a
 // shader brings hash22 + simplex2D + simplex2DFractal + surfaceSeed
-// into scope.
+// + legSeedOffset into scope.
 //
 // `simplex2D` is the standard 2D simplex-noise variant used across the
 // suite. It returns a value in roughly [0, 1] (the 0.5 + 0.5 * ... shift
@@ -19,20 +19,23 @@
 // (Dave Hoskins' hash without sine). It is deterministic per input vec2, and
 // its output is in [0, 1).
 //
-// `surfaceSeed()` returns a pseudo-random scalar in [0, 1) derived from
-// `iSurfaceScreenPos.xy`. It substitutes for niri's `niri_random_seed`
-// uniform in ported transitions, with one important behavioural
-// difference: niri's seed is fresh per animation leg (each open or
-// close gets a new random), while ours is keyed only on the surface's
-// screen origin. So a window animated repeatedly at the same screen
-// position will replay the SAME seed every leg — repeated open/close
-// at one location is visually deterministic. Different surfaces (or
-// the same surface moved to a new position) get different seeds. This
-// trade-off keeps the function pure-uniform (no leg-attach plumbing
-// needed) at the cost of cross-leg variability. A port that needs a new
-// seed on each leg reads `iLegSeed` instead (see animation_uniforms.glsl).
+// `surfaceSeed()` returns a pseudo-random scalar in [0, 1) from
+// `iSurfaceScreenPos.xy` and `iLegSeed`. It substitutes for niri's
+// `niri_random_seed` uniform in ported transitions. The value is new on
+// each leg (iLegSeed follows the host's leg rule), and two surfaces that
+// play at the same time differ by their screen origin. A host that does
+// not set iLegSeed gives 0, and the value then depends on the screen
+// origin only.
 //
-// Requires `iSurfaceScreenPos` to be in scope, which means the caller
+// `legSeedOffset()` returns an offset in [0, 16) on each axis that is new
+// on each leg. Add it to the input of a smooth noise (simplex2D, niriNoise,
+// fbm) or of a hash of a continuous input. The offset moves the pattern
+// by many noise cells, so each leg gets a different pattern. The span
+// stays small, because fbm multiplies it by the lacunarity of each octave
+// before niriHash takes the sin of it. A larger span loses sin precision
+// on some GPUs.
+//
+// Requires `iSurfaceScreenPos` and `iLegSeed` to be in scope, which means the caller
 // must include `<animation_uniforms.glsl>` BEFORE `<noise.glsl>`.
 // Every dialect gives 32-bit floats. The GLES dialect declares
 // `precision highp float` in both stages.
@@ -85,7 +88,11 @@ float simplex2DFractal(vec2 p) {
 }
 
 float surfaceSeed() {
-    return fract(sin(dot(iSurfaceScreenPos.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    return hash12(iSurfaceScreenPos.xy + iLegSeed * 1000.0);
+}
+
+vec2 legSeedOffset() {
+    return hash22(vec2(iLegSeed * 1000.0, 0.5)) * 16.0;
 }
 
 // niri-style 1D hash from vec2: the classic `fract(sin(dot(p,

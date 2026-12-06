@@ -128,6 +128,9 @@ vec4 pTransition(vec2 uv, float t)
     // for one paint. Matches the early-frame defence used by
     // pixelate/doom/honeycomb at the same divide site.
     vec2 pixelUV = (uv - 0.5) * resolutionSafe() / max(pScale, 0.05);
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
 
     // Layer A: dense fine sparkles — small cells, fast-evolving offset.
     // The 2D-offset trick (animating the lookup position via a slowly
@@ -137,7 +140,7 @@ vec4 pTransition(vec2 uv, float t)
     // window.
     vec2 fineUV     = pixelUV / CELL_FINE;
     vec2 fineOffset = vec2(iTime * 1.4, iTime * -0.9);
-    float nFine     = simplex2D(fineUV + fineOffset);
+    float nFine     = simplex2D(fineUV + fineOffset + seedOff);
     float sFine     = max(1.0 / max(1.0 - nFine, 0.001) - 1.0, 0.0);
     sFine = sFine * sFine;
 
@@ -146,7 +149,7 @@ vec4 pTransition(vec2 uv, float t)
     // breathes rather than sparkles.
     vec2 medUV     = pixelUV / CELL_MED;
     vec2 medOffset = vec2(iTime * 0.5, iTime * 0.3);
-    float nMed     = simplex2D(medUV + medOffset + 17.31);
+    float nMed     = simplex2D(medUV + medOffset + 17.31 + seedOff);
     float sMed     = max(1.0 / max(1.0 - nMed, 0.001) - 1.0, 0.0);
     sMed = sMed * sMed;
 

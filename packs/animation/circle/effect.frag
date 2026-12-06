@@ -10,9 +10,9 @@
 // 1→0 on close), so the reveal reads `clamp(t, 0.0, 1.0)` directly and
 // the close leg plays in reverse automatically, with no `iIsReversed`
 // branch. Geometry and texture coordinates coincide here, so
-// `texture(uTexture0, uv)` samples directly, and per-instance variation
-// comes from `surfaceSeed()` in `<noise.glsl>` (a hash of
-// `iSurfaceScreenPos.xy`).
+// `texture(uTexture0, uv)` samples directly, and the variation between
+// legs comes from `surfaceSeed()` in `<noise.glsl>` (a hash of
+// `iSurfaceScreenPos.xy` and `iLegSeed`), so each leg has its own center.
 
 // The harness supplies #version, <animation_uniforms.glsl>, the in/out,
 // and main(). noise.glsl (surfaceSeed) is pack-specific, so it stays here.

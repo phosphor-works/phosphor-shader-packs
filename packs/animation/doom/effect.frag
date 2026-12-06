@@ -72,7 +72,7 @@ vec4 pTransition(vec2 uv, float t)
     // fed as `vec2(x, 0)` collapses to 1D variation along x —
     // same column gets the same noise regardless of y.
     float hScale = p_horizontalScale * flooredResolution.x * 0.001;
-    float noise  = simplex2DFractal(vec2(cellUV.x * hScale, 0.0)) * 2.0 - 0.5;
+    float noise  = simplex2DFractal(vec2(cellUV.x * hScale, 0.0) + legSeedOffset()) * 2.0 - 0.5;
 
     // Vertical shift. The `0.00004` constant folds in BMW's
     // `uActorScale=2` factor (BMW: `* 0.00002 * uActorScale`).

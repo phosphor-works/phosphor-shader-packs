@@ -48,8 +48,8 @@ float sdSegment(vec2 p, vec2 a, vec2 b) {
 // Jittered node position for a graph cell, in graph units. Static (no
 // orbit): activation times and pulse arrivals are derived from these
 // positions, and a transition is too short for drift to read anyway.
-vec2 graphNodePos(vec2 cell) {
-    return cell + 0.2 + 0.6 * hash22(cell);
+vec2 graphNodePos(vec2 cell, vec2 legKey) {
+    return cell + 0.2 + 0.6 * hash22(cell + legKey);
 }
 
 // Per-cell activation time in [0.02, ~0.77]: a directional ramp (the circuit
@@ -87,6 +87,9 @@ vec4 pTransition(vec2 uv, float t) {
     vec2 extent = vec2(aspect, 1.0) * scale;
     vec2 q = uv * extent;
     vec2 cell = floor(q);
+    // The hash key of each cell moves by a new offset on each leg (iLegSeed),
+    // so each switch lays out its own circuit.
+    vec2 legKey = legSeedOffset();
 
     // Direction: follow the actual switch (iSwitchDelta via switchDirection)
     // when p_followSwitch is on; the configured direction params are the
@@ -132,7 +135,7 @@ vec4 pTransition(vec2 uv, float t) {
     for (int dy = -1; dy <= 1; dy++) {
         for (int dx = -1; dx <= 1; dx++) {
             vec2 cA = cell + vec2(float(dx), float(dy));
-            vec2 posA = graphNodePos(cA);
+            vec2 posA = graphNodePos(cA, legKey);
             float aA = nodeActivation(posA, dir, extent);
 
             // ── Reveal flood: the incoming desktop grows radially out of
@@ -157,10 +160,10 @@ vec4 pTransition(vec2 uv, float t) {
             // the mesh reads as circuitry, not a grid. ──
             for (int e = 0; e < 2; e++) {
                 vec2 cB = cA + (e == 0 ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
-                float gate = classicHash(cA * 3.7 + float(e) * 13.1);
+                float gate = classicHash((cA + legKey) * 3.7 + float(e) * 13.1);
                 if (gate < 0.45) continue;
 
-                vec2 posB = graphNodePos(cB);
+                vec2 posB = graphNodePos(cB, legKey);
                 float aB = nodeActivation(posB, dir, extent);
 
                 // Order the endpoints by activation: the pulse departs the

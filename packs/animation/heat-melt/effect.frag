@@ -43,6 +43,9 @@ vec4 pTransition(vec2 uv, float t) {
     vec4 win = surfaceColor(uv);
 
     vec2 center = vec2(p_meltOriginX, p_meltOriginY);
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
     // `meltNoiseScale` means "noise cycles across the screen WIDTH":
     // multiplying by iAnchorSize.x/iSurfaceScreenPos.z scales the cycle
     // count to the fraction of the screen this surface covers, so
@@ -52,8 +55,8 @@ vec4 pTransition(vec2 uv, float t) {
     // frame iSurfaceScreenPos = (0,0,0,0) state.
     float perScreenScaleX = p_meltNoiseScale * max(iAnchorSize.x, 1.0)
                                            / max(iSurfaceScreenPos.z, 1.0);
-    float dist = distance(center, uv) - p * exp(hm_snoise(vec2(uv.x * perScreenScaleX, 0.0)) * p_meltAggressiveness);
-    float r = p - classicHash(vec2(uv.x, 0.1));
+    float dist = distance(center, uv) - p * exp(hm_snoise(vec2(uv.x * perScreenScaleX, 0.0) + seedOff) * p_meltAggressiveness);
+    float r = p - classicHash(vec2(uv.x, 0.1) + seedOff);
     float reveal = (dist <= r) ? 1.0 : (p * p * p);
 
     return win * reveal;

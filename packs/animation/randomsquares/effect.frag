@@ -15,8 +15,8 @@
 // metadata.json declaration order → customParams[0] sub-slots:
 // p_gridDensity (customParams[0].x), p_cellSmoothness (customParams[0].y).
 
-// classicHash (the (12.9898, 78.233) sin-dot value hash) hosted in
-// shared/noise.glsl; the per-shader rs_rand copy collapsed to it.
+// The pack uses hash12 from shared/noise.glsl. Its input is offset by
+// iLegSeed, so each leg reveals the squares in its own order.
 #include <noise.glsl>
 
 vec4 pTransition(vec2 uv, float t) {
@@ -30,7 +30,7 @@ vec4 pTransition(vec2 uv, float t) {
     // against the pre-first-frame (0,0) state of either uniform.
     vec2 sz = vec2(p_gridDensity) * max(iAnchorSize, vec2(1.0))
                                 / max(iSurfaceScreenPos.zw, vec2(1.0));
-    float r = classicHash(floor(sz * uv));
+    float r = hash12(floor(sz * uv) + iLegSeed * 1000.0);
     float reveal = smoothstep(0.0, -p_cellSmoothness, r - (p * (1.0 + p_cellSmoothness)));
 
     return win * reveal;

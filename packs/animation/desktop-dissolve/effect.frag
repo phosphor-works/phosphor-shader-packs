@@ -6,12 +6,13 @@
 // through noise. p_scale sets the speckle density, p_softness the per-speckle
 // fade width. `t` is forward switch progress in [0,1].
 #include <desktop_transition.glsl>
-// classicHash (from noise.glsl) and crossFade (from desktop_transition.glsl)
-// replace this pack's per-copy pz_hash and inline getFrom/getTo mix.
+// The pack uses hash12 (from noise.glsl) and crossFade (from
+// desktop_transition.glsl). The hash input is offset by iLegSeed, so each
+// switch dissolves in its own order.
 #include <noise.glsl>
 
 vec4 pTransition(vec2 uv, float t) {
-    float n = classicHash(floor(uv * max(p_scale, 1.0)));
+    float n = hash12(floor(uv * max(p_scale, 1.0)) + iLegSeed * 1000.0);
     float soft = max(p_softness, 1.0e-3);
     // Pad progress by the fade width so every speckle is fully outgoing at t=0
     // and fully incoming at t=1 — otherwise speckles whose threshold n lands

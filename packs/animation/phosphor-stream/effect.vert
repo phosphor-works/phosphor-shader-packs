@@ -84,7 +84,9 @@ void main() {
     // each lane's clock and bow so the streams read as individual pours.
     float laneCount = clamp(p_lanes, 2.0, 24.0);
     float lane = floor(dot(cuv - 0.5, perp) * laneCount + 0.5);
-    float lh = laneHash(lane);
+    // The hash key of the lane moves by a new offset in [0, 16) on each leg
+    // (iLegSeed), so each play staggers the lanes its own way.
+    float lh = laneHash(lane + iLegSeed * 16.0);
 
     // Staggered local progress: trailing rows lag by `spread` (flow), and
     // each lane adds its own hash lag on top. The lane lag is scaled by the

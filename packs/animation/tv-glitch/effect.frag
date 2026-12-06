@@ -17,8 +17,8 @@
 
 #include <bmw_compat.glsl>
 
-// uSeed: BMW samples Math.random() per leg; PlasmaZones derives a
-// stable per-surface scalar via `surfaceSeed()` (noise.glsl).
+// uSeed: BMW samples Math.random() per leg. PlasmaZones uses
+// `surfaceSeed()` (noise.glsl), which is new on each leg (iLegSeed).
 #define uSeed (surfaceSeed())
 
 // uDuration: BMW gschema default `tv-glitch-animation-time` is 750 ms.

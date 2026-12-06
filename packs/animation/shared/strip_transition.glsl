@@ -93,10 +93,11 @@
 //     but returns black: iWindowOpacity and iAnchorRectInTexture are both
 //     zero.
 //   - surfaceSeed() (shared/noise.glsl, which a pack may well include for its
-//     own noise) derives its value from iSurfaceScreenPos, so it is a
-//     constant 0.0 on every fragment of every strip pass. A pack that varies
-//     anything per-surface through it gets no variation at all. Seed off
-//     iLegSeed, iTime or the uv instead.
+//     own noise) hashes iSurfaceScreenPos with iLegSeed. iSurfaceScreenPos is
+//     zero on every strip pass, so the value changes from leg to leg but is
+//     the same for every strip of one leg. A pack that varies anything
+//     per-strip through it gets no variation between strips. Seed off the uv
+//     for that.
 //   - iStripAxis is bound by StripTransitionManager, and it is the one uniform
 //     here whose zero default is catastrophic rather than merely wrong. At
 //     vec2(0) stripAxisOffset() returns vec2(0), so every displacing pack

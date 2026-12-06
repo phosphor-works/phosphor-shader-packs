@@ -60,7 +60,7 @@ vec4 pTransition(vec2 uv, float t)
     float turb = clamp(p_turbulence, 0.0, 1.0);
     float arms = clamp(p_arms, 0.0, 9.0);
 
-    float n = fbm(pos * 4.0 / max(maxR, 1.0e-4) * 0.5 + 7.3, 4, 2.0);
+    float n = fbm(pos * 4.0 / max(maxR, 1.0e-4) * 0.5 + 7.3 + legSeedOffset(), 4, 2.0);
     float tendril = 0.0;
     if (arms >= 0.5) {
         float ang = atan(pos.y, pos.x);

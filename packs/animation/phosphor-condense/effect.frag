@@ -52,7 +52,7 @@ vec4 pTransition(vec2 uv, float t)
     // fully clears its smoothstep at the leg endpoints. ──
     float soft = clamp(p_softness, 0.05, 0.4);
     float grain = clamp(p_grain, 0.2, 3.0);
-    float n = fbm(uv * vec2(aspect, 1.0) * grain * 4.0 + 3.1, 4, 2.0);
+    float n = fbm(uv * vec2(aspect, 1.0) * grain * 4.0 + 3.1 + legSeedOffset(), 4, 2.0);
     float threshold = (1.0 - uv.y) * 0.45 + n * 0.55;
 
     float slack = soft;
@@ -95,7 +95,7 @@ vec4 pTransition(vec2 uv, float t)
         float colW = 1.0 / density;
         float colIdx = floor(uv.x / colW);
         float cx = (colIdx + 0.5) * colW;
-        float seed = niriHash(vec2(colIdx * 7.13 + 0.37, 1.7));
+        float seed = hash12(vec2(colIdx * 7.13 + 0.37, 1.7) + iLegSeed * 1000.0);
 
         float rate = 0.5 + 0.7 * seed;
         float altitude = fract(seed * 7.0 - presence * rate);

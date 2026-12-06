@@ -26,7 +26,7 @@ vec4 pTransition(vec2 uv, float t)
     // against the pre-first-frame (0,0) state of either uniform.
     vec2 cell = floor(uv * max(iAnchorSize, vec2(1.0))
                          / (cellSize * max(iSurfaceScreenPos.zw, vec2(1.0))));
-    float noise = niriHash(cell);
+    float noise = hash12(cell + iLegSeed * 1000.0);
 
     // iTime is the per-leg [0,1] progress driven by SurfaceAnimator's
     // shaderTime AnimatedValue. Compare per-cell noise against it with

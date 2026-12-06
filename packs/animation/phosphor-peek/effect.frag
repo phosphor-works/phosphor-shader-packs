@@ -63,7 +63,7 @@ vec4 pTransition(vec2 uv, float t) {
     float proj = clamp(dot(uv - 0.5, dir) * 0.7071 + 0.5, 0.0, 1.0);
     // Meander the front along the traces so it reads as signal drain, not a
     // straight wipe. The jitter is bounded so the endpoint guarantees hold.
-    float jitter = (fbm(uv * density * vec2(aspect, 1.0), 4, 2.0) - 0.5) * 0.18;
+    float jitter = (fbm(uv * density * vec2(aspect, 1.0) + legSeedOffset(), 4, 2.0) - 0.5) * 0.18;
     float p = proj + jitter;
 
     // The front sweeps just past the fragment extent on each side so t = 0 is
@@ -112,7 +112,7 @@ vec4 pTransition(vec2 uv, float t) {
     float tri = abs(fract(across * freq) - 0.5) * 2.0;
     float line = 1.0 - smoothstep(0.0, 0.12, tri);
     float dash = fract(proj * freq - float(iFrame) * 0.05
-                       + classicHash(floor(vec2(across * freq, 0.0))));
+                       + hash12(floor(vec2(across * freq, 0.0)) + iLegSeed * 1000.0));
     float flow = smoothstep(0.6, 1.0, dash);
     float trace = line * (0.35 + 0.65 * flow);
 

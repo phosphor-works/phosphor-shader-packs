@@ -120,13 +120,16 @@ vec4 pTransition(vec2 uv, float t)
     // collapse pixelUV to (0,0) and flatten the entire particle field
     // for one paint. Matches the energize-a defence at the same site.
     vec2 pixelUV = (uv - 0.5) * resolutionSafe() / max(pScale, 0.05);
+    // legSeedOffset() gives a new offset on each leg (iLegSeed), so each play
+    // draws its own pattern.
+    vec2 seedOff = legSeedOffset();
 
     // Shower band sparkles — added on top of the band itself for a
     // glittery beam edge. Fine cells, twinkle via animated offset.
     const float CELL_SHOWER = 4.0;  // very fine, dense
     vec2 showerUV     = pixelUV / CELL_SHOWER;
     vec2 showerOffset = vec2(iTime * 1.6, iTime * 0.8);
-    float nShower     = simplex2D(showerUV + showerOffset);
+    float nShower     = simplex2D(showerUV + showerOffset + seedOff);
     float sShower     = max(1.0 / max(1.0 - nShower, 0.001) - 1.0, 0.0);
     sShower = sShower * sShower;
 
@@ -146,8 +149,8 @@ vec4 pTransition(vec2 uv, float t)
         pixelUV.y / streakHeightPx
     );
     streakUV.y += iTime * 0.4;  // slight vertical drift so streaks evolve
-    float ns1 = simplex2D(streakUV);
-    float ns2 = simplex2D(streakUV * 2.3 + 7.7);
+    float ns1 = simplex2D(streakUV + seedOff);
+    float ns2 = simplex2D(streakUV * 2.3 + 7.7 + seedOff);
     float streakNoise = ns1 * 0.7 + ns2 * 0.3;
     // Bias toward bright stripes only — most pixels emit ~0, the
     // brightest stripes saturate.
@@ -159,7 +162,7 @@ vec4 pTransition(vec2 uv, float t)
     const float CELL_ATOM = 6.0;
     vec2 atomUV     = pixelUV / CELL_ATOM;
     vec2 atomOffset = vec2(iTime * 1.2, iTime * -1.0);
-    float nAtom     = simplex2D(atomUV + atomOffset + 31.7);
+    float nAtom     = simplex2D(atomUV + atomOffset + 31.7 + seedOff);
     float sAtom     = max(1.0 / max(1.0 - nAtom, 0.001) - 1.0, 0.0);
     sAtom = sAtom * sAtom;
 

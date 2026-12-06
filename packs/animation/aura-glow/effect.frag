@@ -169,7 +169,7 @@ vec4 pTransition(vec2 uv, float t)
     float shape    = mix(2.0, 100.0, pow(progress, 5.0));
     float gradient = pow(abs(uv.x - 0.5) * 2.0, shape) +
                      pow(abs(uv.y - 0.5) * 2.0, shape);
-    gradient += simplex2D(vTexCoord + vec2(p_seedX, p_seedY)) * 0.5;
+    gradient += simplex2D(vTexCoord + vec2(p_seedX, p_seedY) + legSeedOffset()) * 0.5;
 
     // Glow rim mask. `(progress - gradient)/(edge+0.1)` is positive
     // where progress > gradient; after `1 - clamp(..., 0, 1)` the
@@ -203,7 +203,7 @@ vec4 pTransition(vec2 uv, float t)
     // visibility grows — show accelerates, hide decelerates.
     vec3 glowColor = cos(progress * p_glowSpeed + uv.xyx + vec3(0.0, 2.0, 4.0));
     bool useRandom = p_randomColorFlag > 0.5;
-    float hueShift = useRandom ? hash12(vec2(p_seedX, p_seedY)) : p_startHue;
+    float hueShift = useRandom ? hash12(vec2(p_seedX, p_seedY) + iLegSeed * 1000.0) : p_startHue;
     glowColor = offsetHue(glowColor, hueShift + 0.1);
     glowColor = clamp(glowColor * p_saturation, vec3(0.0), vec3(1.0));
 

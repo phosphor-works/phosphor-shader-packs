@@ -23,6 +23,9 @@
 // would change the visual at the default parameters. The same applies to
 // the bilinear `perlin_noise` body below, where `simplex2D` would alter
 // the texture pattern.
+// legSeedOffset() comes from noise.glsl.
+#include <noise.glsl>
+
 float perlin_random(vec2 co) {
     float a = 12.9898;
     float b = 78.233;
@@ -56,7 +59,7 @@ vec4 pTransition(vec2 uv, float t) {
     // The multiplier is 1.0 when the surface fills the screen.
     vec2 perScreenScale = p_noiseScale * max(iAnchorSize, vec2(1.0))
                                      / max(iSurfaceScreenPos.zw, vec2(1.0));
-    float n = perlin_noise(uv * perScreenScale);
+    float n = perlin_noise(uv * perScreenScale + legSeedOffset());
     float p = mix(-p_edgeSoftness, 1.0 + p_edgeSoftness, pr);
     float lower = p - p_edgeSoftness;
     float higher = p + p_edgeSoftness;
