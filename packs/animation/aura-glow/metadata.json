@@ -46,22 +46,6 @@
             "max": 50.0
         },
         {
-            "id": "seedX",
-            "name": "Seed X",
-            "type": "float",
-            "default": 0.5,
-            "min": 0.0,
-            "max": 1.0
-        },
-        {
-            "id": "seedY",
-            "name": "Seed Y",
-            "type": "float",
-            "default": 0.5,
-            "min": 0.0,
-            "max": 1.0
-        },
-        {
             "id": "edgeSize",
             "name": "Edge Size",
             "type": "float",

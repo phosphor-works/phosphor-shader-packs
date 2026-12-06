@@ -117,7 +117,7 @@ vec4 pTransition(vec2 uv, float t) {
   vec4 fire = vec4(0.0);
 
   if (int(p_uRandomColor) != 0) {
-    vec3 baseColor0 = offsetHue(vec3(1.0, 0.0, 0.0), hash11(p_uSeed + iLegSeed * 1000.0));
+    vec3 baseColor0 = offsetHue(vec3(1.0, 0.0, 0.0), hash11(iLegSeed * 1000.0));
     vec3 baseColor1 = offsetHue(baseColor0, 0.1);
     vec3 baseColor2 = offsetHue(baseColor1, 0.1);
 

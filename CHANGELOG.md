@@ -40,12 +40,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
   voronoi-shatter and wisps. Before, a window that played a pack twice at one place showed the same pattern twice.
   Each pack offsets its hash or noise input by `iLegSeed`, through `hash12` or `legSeedOffset()`. The density, speed
   and timing of each pack do not change. With Random Color on, aura-glow and fire now give a new hue on each leg.
-- The Seed parameters of aura-glow, fire, hexagon, incinerate and wisps now only move a pattern that is new on each
-  leg, so a change of their value no longer changes what you see.
 - `surfaceSeed()` in `noise.glsl` hashes the screen origin with `iLegSeed`, so it is new on each leg.
 - The repository is phosphor-shader-packs. The surface packs moved from `packs/` to `packs/surface/`.
 - `cmake/PhosphorSurfacePacks.cmake` is `cmake/PhosphorShaderPacks.cmake`, and `phosphor_install_surface_packs()` is
   `phosphor_install_shader_packs([FAMILY...])`. `PHOSPHOR_SURFACE_PACKS_DIR` names `packs/surface/`.
+
+### Removed
+
+- The Seed parameters of the aura-glow, fire, hexagon, incinerate and wisps animation packs. `iLegSeed` already
+  gives each leg a new pattern, so a fixed seed only moved a pattern that changes on each leg anyway. A stored value
+  for one of these parameters has no effect.
 
 ### Fixed
 

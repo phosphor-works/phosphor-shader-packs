@@ -90,10 +90,11 @@ vec4 pTransition(vec2 uv, float t) {
   // Compute several layers of moving wisps.
   vec2 wispUv = (iTexCoord.st - 0.5) / mix(1.0, 0.5, progress) + 0.5;
   wispUv /= p_uScale;
-  // BMW draws a new seed for each leg. The configured seed moves by a new
-  // amount in [0, 1) on each leg (iLegSeed) and stays in [0, 1), so the
-  // hashes below keep the input range they were tuned for.
-  vec2 seed = fract(vec2(p_uSeedX, p_uSeedY) + legSeedOffset() / 16.0);
+  // BMW draws a new seed for each leg. The seed moves from 0.5, the default
+  // of the Seed parameters that this pack had, by a new amount in [0, 1) on
+  // each leg (iLegSeed), and stays in [0, 1), so the hashes below keep the
+  // input range they were tuned for.
+  vec2 seed = fract(vec2(0.5) + legSeedOffset() / 16.0);
   vec4 wisps = vec4(0.0);
   for (float i = 0.0; i < WISPS_LAYERS; ++i) {
     wisps = alphaOver(wisps, getWisps(wispUv * 0.3, WISPS_SPACING, seed * (i + 1.0)));

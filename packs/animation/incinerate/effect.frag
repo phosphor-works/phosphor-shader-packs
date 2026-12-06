@@ -18,9 +18,9 @@
 #include <bmw_compat.glsl>
 
 // metadata.json declaration order → customParams sub-slots.
-// BMW's `uSeed` and `uStartPos` are vec2 — PlasmaZones param slots are
-// scalar, so we expose the components as separate `*X` / `*Y` floats
-// and reassemble at the call sites below.
+// BMW's `uStartPos` is a vec2. Pack parameters are scalar, so the pack
+// declares its components as separate `*X` / `*Y` floats and assembles them
+// at the call site below.
 // `p_*` param macros are generated from metadata.json by the harness.
 
 // This maps a given value in [0..1] to a color from the rgba color ramp
@@ -30,9 +30,9 @@ vec4 getFireColor(float val) {
 }
 
 vec4 pTransition(vec2 uv, float t) {
-  // BMW draws a new seed for each leg. The configured seed moves by a new
-  // offset on each leg (iLegSeed), so each play burns its own pattern.
-  vec2 seed = vec2(p_uSeedX, p_uSeedY) + legSeedOffset();
+  // BMW draws a new seed for each leg. legSeedOffset() gives a new offset on
+  // each leg (iLegSeed), so each play burns its own pattern.
+  vec2 seed = legSeedOffset();
 
   // The burning fire edge is composed of multiple regions. The width of all regions is
   // defined below. If a window is closed and the burning direction happens to be from top
