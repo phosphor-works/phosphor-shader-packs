@@ -32,6 +32,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ### Changed
 
+- The color hook of the animation and pointer families is `PHOSPHOR_FINALIZE_COLOR`, and a host that overrides it
+  declares `phosphorFinalizeColor`. A per-window stage tests `PHOSPHOR_OFFSCREEN_TEXCOORDS_TOP_DOWN` for top-down
+  offscreen texture coordinates. No pack uses a name with the prefix of an app, and `scripts/check.py` fails on one.
+  A host needs a phosphor-libs whose generated `main()` writes through `PHOSPHOR_FINALIZE_COLOR`, and a host that
+  overrides the hook overrides that name.
 - 39 animation packs offset their random pattern by `iLegSeed`, so each leg draws its own pattern: aretha-materialize,
   aura-glow, broken-glass, circle, crosshatch, desktop-aretha, desktop-dissolve, desktop-phosphor, dissolve, doom,
   energize-a, energize-b, fire, glitch, heat-melt, hexagon, incinerate, ink-splash, matrix, perlin, phosphor-condense,

@@ -31,7 +31,7 @@
 // it copies that below-strip content into uBelow and zeroes uStrip's alpha,
 // then the columns paint over it with their real coverage. getStripColor()
 // subtracts uBelow back out of every sample, and the entry point
-// (PZ_FINALIZE_COLOR below) re-composites the pack's output over the
+// (PHOSPHOR_FINALIZE_COLOR below) re-composites the pack's output over the
 // UNDISPLACED uBelow. Everything stacked above the strip (OSDs,
 // notifications, floating windows, panels, daemon overlays) is excluded
 // from the capture and composited sharp on top after the pass. So a pack
@@ -269,8 +269,8 @@ vec4 stripComposite(vec4 packColor) {
     float a = clamp(packColor.a, 0.0, 1.0);
     return vec4(packColor.rgb + below * (1.0 - a), 1.0);
 }
-#undef PZ_FINALIZE_COLOR
-#define PZ_FINALIZE_COLOR(c) stripComposite(c)
+#undef PHOSPHOR_FINALIZE_COLOR
+#define PHOSPHOR_FINALIZE_COLOR(c) stripComposite(c)
 #endif
 
 // 1.0 inside the strip work area, 0.0 outside, with a soft edge of

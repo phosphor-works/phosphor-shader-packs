@@ -216,21 +216,21 @@ layout(binding = 14) uniform sampler2D uTexture3;
 
 // ─── Final-colour hook (HDR colour management) ─────────────────────────
 // The generated entry main() routes its fragColor write through
-// PZ_FINALIZE_COLOR(...). The guarded default below is identity, which is
+// PHOSPHOR_FINALIZE_COLOR(...). The guarded default below is identity, which is
 // right for the preview and for every buffer stage (an intermediate target
 // stays in the pack's own colour space).
 //
 // The compositor's MAIN pass overrides it before this header is included:
 // pointerdecorationshader.cpp splices KWin's colormanagement.glsl plus
-// `#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)` after `#version`. A
+// `#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(c)` after `#version`. A
 // pointer pack authors new sRGB content and composites it straight into
 // KWin's blending space, which on an HDR or wide-gamut output is not sRGB —
 // without the conversion every pack reads dim and desaturated there. Same
 // mechanism as the animation family's; the strip and desktop-switch passes
 // deliberately do NOT convert because their inputs are captures that already
 // live in the blending space.
-#ifndef PZ_FINALIZE_COLOR
-#define PZ_FINALIZE_COLOR(c) (c)
+#ifndef PHOSPHOR_FINALIZE_COLOR
+#define PHOSPHOR_FINALIZE_COLOR(c) (c)
 #endif
 
 #endif // PHOSPHOR_POINTER_UNIFORMS_GLSL
