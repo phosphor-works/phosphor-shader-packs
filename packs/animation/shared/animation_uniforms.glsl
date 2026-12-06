@@ -76,7 +76,7 @@ precision highp int;
 // KWin 6.8 supplies top-down offscreen-quad texcoords. Earlier KWin versions
 // supply bottom-up texcoords. Keep effect-space coordinates top-down on both.
 vec2 animationScreenUv(vec2 uv) {
-#if defined(PHOSPHOR_KWIN) && !defined(PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN)
+#if defined(PHOSPHOR_KWIN) && !defined(PHOSPHOR_OFFSCREEN_TEXCOORDS_TOP_DOWN)
     return vec2(uv.x, 1.0 - uv.y);
 #else
     return uv;
@@ -575,7 +575,7 @@ vec4 surfaceColor(vec2 uv) {
     // KWin 6.8's offscreen texture matrix already maps the top-down quad
     // into its sampler coordinates. Flipping again turns dialog content upside
     // down during its open/close animation. KWin 6.7 still needs the flip.
-#ifdef PZ_KWIN_OFFSCREEN_TEXCOORDS_TOP_DOWN
+#ifdef PHOSPHOR_OFFSCREEN_TEXCOORDS_TOP_DOWN
     vec2 fc = t;
 #else
     vec2 fc = vec2(t.x, 1.0 - t.y);
@@ -804,13 +804,13 @@ vec2 resolutionSafe() {
 
 // ─── Final-colour hook (HDR colour management) ─────────────────────────
 // Every final `fragColor` write in the animation pipeline routes through
-// `PZ_FINALIZE_COLOR(...)`: the entry scaffold's generated main()s
+// `PHOSPHOR_FINALIZE_COLOR(...)`: the entry scaffold's generated main()s
 // (animationshaderregistry.cpp) and bmw_compat's `setOutputColor()`. The
 // guarded default below is identity.
 //
 // The kwin-effect WINDOW-animation path overrides it before this header
 // is included: shader_textures.cpp splices KWin's colormanagement.glsl
-// plus `#define PZ_FINALIZE_COLOR(c) pzFinalizeColor(c)` right after
+// plus `#define PHOSPHOR_FINALIZE_COLOR(c) phosphorFinalizeColor(c)` right after
 // `#version`, converting the shader's sRGB output into the output's
 // blending space. Installing a shader via OffscreenEffect::setShader
 // REPLACES KWin's present shader (which normally carries that
@@ -823,8 +823,8 @@ vec2 resolutionSafe() {
 // Both capture into FBOs that inherit the output's colorDescription, so
 // their inputs already live in the blending space and converting again
 // would be wrong.
-#ifndef PZ_FINALIZE_COLOR
-#define PZ_FINALIZE_COLOR(c) (c)
+#ifndef PHOSPHOR_FINALIZE_COLOR
+#define PHOSPHOR_FINALIZE_COLOR(c) (c)
 #endif
 
 #endif // PHOSPHOR_ANIMATION_UNIFORMS_GLSL

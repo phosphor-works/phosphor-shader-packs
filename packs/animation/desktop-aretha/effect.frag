@@ -15,8 +15,8 @@
 // the per-window and surface shader contracts (see DesktopTransitionManager).
 #include <desktop_transition.glsl>
 // hash12 + hexDist + hexLocal (from noise.glsl) and crossFade (from
-// desktop_transition.glsl) replace this pack's pz_hash, pz_hexDist,
-// pz_hexLocal, and pz_cross copies. The hex helpers are the same grid as
+// desktop_transition.glsl) replace this pack's own copies of the hash,
+// hex and cross-fade helpers. The hex helpers are the same grid as
 // aretha-materialize.
 #include <noise.glsl>
 

@@ -9,7 +9,10 @@ is the directory's name and whose shader files exist. Every #include names a
 file beside the shader or in the family's shared/ directory. Every shader
 carries an SPDX copyright and an LGPL-2.1-or-later or GPL-3.0-or-later licence
 identifier, joined with AND to a permissive upstream licence where the file
-incorporates one. Every curve in curves/ parses, and its name is its file name.
+incorporates one. No shader uses a name with the prefix of an app (`PZ_`,
+`pz_`, `pzName`): the contract names of the packs start with `PHOSPHOR_`,
+`phosphor` or `p_`, and a pack's own helpers need no prefix. Every curve in
+curves/ parses, and its name is its file name.
 
 What a pack's GLSL compiles to, and whether its parameters match its shader,
 is checked by phosphor-pack-validate from phosphor-engine-libs, which CI
@@ -31,6 +34,8 @@ LICENCES = {"LGPL-2.1-or-later", "GPL-3.0-or-later"}
 UPSTREAM_LICENCES = {"BSD-3-Clause", "MIT"}
 SHADER_SUFFIXES = {".frag", ".vert", ".glsl"}
 INCLUDE = re.compile(r"^\s*#include\s+[<\"]([^>\"]+)[>\"]", re.MULTILINE)
+# A name with the prefix of an app: PZ_FINALIZE_COLOR, pz_rand, pzFinalizeColor.
+APP_PREFIX = re.compile(r"(?<![A-Za-z0-9])(?:PZ_|pz_|pz[A-Z])\w*")
 
 
 def main() -> int:
@@ -86,6 +91,8 @@ def main() -> int:
             parts = ids[0].split(" AND ") if len(ids) == 1 else []
             if not parts or parts[0] not in LICENCES or not set(parts[1:]) <= UPSTREAM_LICENCES:
                 problem(shader, f"licence identifier {ids or 'missing'}, expected one of {sorted(LICENCES)}")
+            for name in sorted(set(m.group(0) for m in APP_PREFIX.finditer(text))):
+                problem(shader, f"uses {name}, which has the prefix of an app")
             for name in INCLUDE.findall(text):
                 if not (shader.parent / name).is_file() and not (shared / name).is_file():
                     problem(shader, f"includes {name}, which is neither beside it nor in packs/{family}/shared")

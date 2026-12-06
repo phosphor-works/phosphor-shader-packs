@@ -67,7 +67,7 @@ vec4 pTransition(vec2 uv, float t) {
     // a pure blend of the two captures cannot exceed their range, and an HDR
     // capture legitimately carries values above 1.0 that a pre-clamp would
     // crush at the endpoints. Nothing runs after this return to normalise it:
-    // the desktop pass keeps PZ_FINALIZE_COLOR at its identity default,
+    // the desktop pass keeps PHOSPHOR_FINALIZE_COLOR at its identity default,
     // because the capture FBOs already inherit the output's colorDescription
     // and converting again would double-transform (see the kFinalizeColorBlock
     // note in shader_textures.cpp). What this returns is written out as-is.
