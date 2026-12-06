@@ -13,6 +13,9 @@
 //     per-frame figure. The host sampler runs that filter once per frame and
 //     pointerFilteredSpeed() reads it. Gating on the raw per-sample speed is
 //     what made this pack blink on and off.
+//     pointerHeldActivationGate() holds the gate open while the ribbon still
+//     has a sample laid down above the activation speed, so a stroke that
+//     slows down before it stops fades out instead of ending in one frame.
 //   • Width answers to the SQUARE ROOT of speed, which compresses the top of
 //     the range so a fast flick is not absurdly fatter than a brisk drag.
 //   • Width also tapers with age on a `pow(smoothstep(life), 1.55)` curve, so
@@ -66,19 +69,28 @@ vec4 pPointer(vec2 uv) {
     float lifetime = clamp(p_lifetime, 0.05, kTrailSeconds);
     float halfWidth = 0.5 * max(p_thickness, 0.5) * scale;
 
-    // One gate for the whole ribbon, from the FILTERED speed. Upstream gates
-    // whether a trail starts at all, not each segment every frame, so the
-    // ribbon appears and retreats as a whole instead of breaking into
-    // flickering patches wherever the raw speed dipped for one sample.
-    float gate = pointerActivationGate(p_activationSpeed);
-    if (gate <= 0.0) {
-        return vec4(0.0);
-    }
-
     // Stop fade: rest dims the whole ribbon out rather than cutting it.
     float stopFadeSeconds = max(kStopFadeShare * lifetime, kStopFadeFloorSeconds);
     float stopFade = 1.0 - smoothstep(0.0, stopFadeSeconds, pointerIdleSeconds());
     if (stopFade <= 0.0) {
+        return vec4(0.0);
+    }
+
+    // Only the LIVE run of samples is drawn or smoothed over. The samples
+    // behind it can be outside the damage rect, and the smoothing kernel would
+    // blend the far end of a segment toward one. The live count is the window
+    // that pointerSmoothedAt clamps its neighbors into.
+    int live = pointerLiveCount(count, lifetime);
+
+    // One gate for the whole ribbon, from the FILTERED speed. Upstream gates
+    // whether a trail starts at all, not each segment every frame, so the
+    // ribbon appears and retreats as a whole instead of breaking into
+    // flickering patches wherever the raw speed dipped for one sample. The
+    // gate is held while the ribbon has a fast sample. The hand slows down
+    // before it stops, so the gate of this frame alone closes before the
+    // pointer rests, and the ribbon would end in one frame instead of fading.
+    float gate = pointerHeldActivationGate(p_activationSpeed, live, lifetime);
+    if (gate <= 0.0) {
         return vec4(0.0);
     }
 
@@ -88,11 +100,6 @@ vec4 pPointer(vec2 uv) {
     float reach = pointerReach();
 
     float cover = 0.0;
-    // Only the LIVE run of samples is drawn or smoothed over (the samples
-    // behind it can be outside the damage rect, and the smoothing kernel
-    // would blend a segment's far end toward one); the live count is the
-    // window pointerSmoothedAt clamps its neighbours into.
-    int live = pointerLiveCount(count, lifetime);
     // Four-point window over the smoothed path. The span drawn this
     // iteration is c1..c2 and c0 / c3 set its tangents; the window shifts by
     // one per iteration, so each sample is smoothed once rather than four

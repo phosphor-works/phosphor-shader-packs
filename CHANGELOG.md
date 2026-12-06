@@ -33,6 +33,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 - `cmake/PhosphorSurfacePacks.cmake` is `cmake/PhosphorShaderPacks.cmake`, and `phosphor_install_surface_packs()` is
   `phosphor_install_shader_packs([FAMILY...])`. `PHOSPHOR_SURFACE_PACKS_DIR` names `packs/surface/`.
 
+### Fixed
+
+- WindTrail fades its ribbon out when the pointer slows down to a stop. Before, the ribbon went out in one frame,
+  because the hand slows down below the activation speed before it stops. The new `pointerHeldActivationGate()` of
+  the pointer library keeps the activation gate open while the trail still has a sample that the pointer laid down
+  above the activation speed. ([PlasmaZones#1445](https://github.com/phosphor-works/PlasmaZones/issues/1445))
+
 ## [0.1.0] - 2026-11-26
 
 The first release. It holds the surface shader packs that the suite ships, in `packs/`. The tag `v0.1.0` is commit `572e2240`, which PlasmaZones and Lambent pin.

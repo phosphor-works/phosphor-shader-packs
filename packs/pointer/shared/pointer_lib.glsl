@@ -471,8 +471,9 @@ vec4 premulAccumulated(vec3 rgb, float alpha) {
 // loud sample moves the answer a little rather than deciding it, and the
 // speeds of a stroke before a pause never seed the gate of the next one.
 // The sampler knows the event times, so it can tell a pause from a long
-// sample interval where a shader-side walk over sample ages could not. It
-// arrives in uPointerVelocity.w. Use this for anything a user would notice
+// sample interval. A shader-side walk over sample ages cannot do that, so
+// pointerHeldActivationGate() below, which is such a walk, is only an
+// approximation of this filter. It arrives in uPointerVelocity.w. Use this for anything a user would notice
 // switching, above all pointerSpeedGate(). Per-sample `.w` is still the
 // right input for something drawn AT that sample, such as how wide the
 // ribbon was where the pointer actually was.
@@ -481,8 +482,9 @@ float pointerFilteredSpeed() {
 }
 
 // Speed gate on the filtered speed for a pack's `activationSpeed` parameter.
-// The one place a pack should gate from, so every pack in a chain opens and
-// closes on the same figure. The parameter is LOGICAL px per second, as its
+// A pack gates from here, or from pointerHeldActivationGate() below when the
+// gate multiplies a trail, so every pack in a chain opens on the same figure.
+// The held gate only closes later. The parameter is LOGICAL px per second, as its
 // metadata says, and the filtered speed is device px/s, so the threshold is
 // scaled here: the same hand motion opens the gate at the same setting on a
 // 1x and a 2x display. A pack's own speed constants (the speed at which it
@@ -490,6 +492,70 @@ float pointerFilteredSpeed() {
 // way at their use.
 float pointerActivationGate(float activationSpeed) {
     return pointerSpeedGate(pointerFilteredSpeed(), activationSpeed * pointerScale());
+}
+
+// The time constant of the host's speed filter, in seconds. Keep it the same
+// as PointerHistory::kSpeedFilterTauSeconds in phosphor-pointer.
+const float kPointerSpeedFilterTau = 0.05;
+
+// The activation gate of a pack that draws a TRAIL. Use it in place of
+// pointerActivationGate() when the gate multiplies a trail that the pointer
+// laid down in the past.
+//
+// pointerActivationGate() reads the speed of THIS frame. At the end of a
+// stroke the hand slows down before it stops, so the filtered speed falls
+// below the activation speed one or two frames before the pointer comes to
+// rest. A trail multiplied by that gate is then cut off in one frame, and its
+// own age fade and stop fade never run.
+//
+// This gate stays open while the trail still holds a sample that the pointer
+// laid down above the activation speed. It runs an approximation of the host's
+// filter over the `live` samples, oldest to newest, from their ages and
+// speeds, and takes the highest gate. The contribution of each sample falls to
+// 0 over the second half of `window`, so the gate closes smoothly as the fast
+// samples age out. A pack passes its own live count and the window that it
+// counted them over.
+//
+// The filter skips a sample with a speed of 0, as the host does. Such a sample
+// is a slot that the host added while the pointer rested, or the first sample
+// of a stroke, which has no speed yet. Unlike the host, the filter does not
+// restart at a pause, so a slow move soon after a fast stroke shows the trail
+// of that stroke again while it is young. The upstream windtrail effect does
+// the same, because it adds every move to a trail that is not empty.
+//
+// A slow stroke alone never opens the gate, because the filtered speed of
+// every sample stays below the activation speed. The result includes the gate
+// of the current frame, so the gate opens on the same frame as before.
+float pointerHeldActivationGate(float activationSpeed, int live, float window) {
+    float gate = pointerActivationGate(activationSpeed);
+    if (activationSpeed <= 0.0 || gate >= 1.0 || live < 1 || window <= 0.0) {
+        return gate;
+    }
+    float threshold = activationSpeed * pointerScale();
+    float filtered = 0.0;
+    float olderAge = 0.0;
+    bool seeded = false;
+    for (int k = 0; k < kPointerTrailCapacity; ++k) {
+        int i = live - 1 - k;
+        if (i < 0 || gate >= 1.0) {
+            break;
+        }
+        vec4 s = pointerTrailAt(i);
+        if (s.w <= 0.0) {
+            continue;
+        }
+        if (!seeded) {
+            filtered = s.w;
+            seeded = true;
+        } else {
+            float dt = max(olderAge - s.z, 0.0);
+            filtered = mix(filtered, s.w, 1.0 - exp(-dt / kPointerSpeedFilterTau));
+        }
+        olderAge = s.z;
+        float release = 1.0 - smoothstep(0.5 * window, window, s.z);
+        gate = max(gate, pointerSpeedGate(filtered, threshold) * release);
+    }
+    return gate;
 }
 
 // The per-button colour a click pack paints with: left, right, middle by the
